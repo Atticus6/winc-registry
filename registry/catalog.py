@@ -30,10 +30,10 @@ def sha(data):
 
 def validate_files(files):
     if not files or len(files) > 10000:
-        raise ValueError("Invalid file count / 文件数量无效")
+        raise ValueError("Invalid file count")
     for name in files:
         if not isinstance(name, str):
-            raise TypeError("Invalid file path / 文件路径无效")
+            raise TypeError("Invalid file path")
         path = PurePosixPath(name)
         if (
             not path.parts
@@ -43,14 +43,14 @@ def validate_files(files):
             or "\\" in name
             or ":" in name
         ):
-            raise ValueError(f"Invalid file path / 文件路径无效 — {name!r}")
+            raise ValueError(f"Invalid file path — {name!r}")
 
 
 def verify_archive(data, item, detail):
     """Verify the complete registered directory in a GitHub source archive."""
     record = json.loads(detail)
     if sha(detail) != item["detailSha256"] or sha(encode(record["files"])) != item["download"]["filesSha256"]:
-        raise ValueError("Invalid source metadata / 源文件元数据无效")
+        raise ValueError("Invalid source metadata")
     path = item["source"]["path"]
     archive_root = f"{item['source']['url'].rsplit('/', 1)[-1]}-{item['source']['commit']}/"
     root = archive_root + path + "/"
@@ -64,13 +64,13 @@ def verify_archive(data, item, detail):
             relative = name[len(root) :]
             validate_files({relative: None})
             if relative in found or stat.S_IFMT(entry.external_attr >> 16) not in (0, stat.S_IFREG):
-                raise ValueError(f"Invalid archive entry / 归档条目无效 — {name}")
+                raise ValueError(f"Invalid archive entry — {name}")
             total += entry.file_size
             if entry.file_size > 64 * 1024 * 1024 or total > 256 * 1024 * 1024 or len(found) >= 10000:
-                raise ValueError("Archive exceeds size limit / 归档超出大小限制")
+                raise ValueError("Archive exceeds size limit")
             found[relative] = sha(archive.read(entry))
     if found != record["files"]:
-        raise ValueError("Source archive differs / 源码归档与注册记录不一致")
+        raise ValueError("The source archive differs from the registered files")
     return len(found)
 
 
@@ -86,7 +86,7 @@ def validate_references(manifest, files, locales):
         if not isinstance(table, dict) or any(
             not isinstance(k, str) or not isinstance(v, str) for k, v in table.items()
         ):
-            raise ValueError(f"Invalid locale table / 翻译文件格式无效 — {locale}")
+            raise ValueError(f"Invalid locale table — {locale}")
 
     contributes = manifest.get("contributes", {})
     paths = []
@@ -101,7 +101,7 @@ def validate_references(manifest, files, locales):
     for path in paths:
         validate_files({path: None})
         if path not in files:
-            raise ValueError(f"Missing referenced file / 引用文件不存在 — {path}")
+            raise ValueError(f"Missing referenced file — {path}")
 
 
 def policy(reg):
@@ -118,9 +118,9 @@ def validate_blocked_commits(item):
     if not isinstance(blocked, list) or any(
         not isinstance(commit, str) or not COMMIT_SHA.fullmatch(commit) for commit in blocked
     ):
-        raise ValueError("Invalid blocked commit list / 封禁提交列表无效")
+        raise ValueError("Invalid blocked commit list")
     if blocked != sorted(set(blocked)):
-        raise ValueError("Invalid blocked commit list / 封禁提交必须唯一且按 SHA 排序")
+        raise ValueError("Blocked commits must be unique and sorted by SHA")
     return blocked
 
 
@@ -128,7 +128,7 @@ def describe(registration, files, committed_at):
     """Derive both records from the exact bytes available to installers."""
     reg = tomllib.loads(registration)
     if not VALIDATOR.is_valid(reg) or not valid_source_path(reg["path"]):
-        raise ValueError("Invalid embedded registration / 详情中的注册信息无效")
+        raise ValueError("Invalid embedded registration")
     validate_files(files)
     manifest = parse_manifest(files["plugin.json"])
     validate_manifest(manifest)
@@ -137,10 +137,10 @@ def describe(registration, files, committed_at):
         or not PLUGIN_ID.fullmatch(manifest["id"])
         or not valid_identity(manifest["id"], reg)
     ):
-        raise ValueError("Invalid package manifest / 安装包清单不符合收录规则")
+        raise ValueError("Invalid package manifest")
     kind = manifest["type"]
     if datetime.fromisoformat(committed_at).tzinfo is None:
-        raise ValueError("Missing commit timezone / 提交时间缺少时区")
+        raise ValueError("Missing commit timezone")
     official = reg["repository"] == REPOSITORY
     source = {
         "ownerId": str(OWNER_ID if official else reg["owner_id"]),
@@ -158,20 +158,20 @@ def describe(registration, files, committed_at):
     }
     license_data = files.get("LICENSE")
     if not license_data or len(license_data) > 1024 * 1024:
-        raise ValueError("Missing or oversized plugin LICENSE / 插件许可证缺失或过大")
+        raise ValueError("Missing or oversized plugin LICENSE")
     validate_references(manifest, files, locales)
     overview = files.get("README.md")
     if not overview or len(overview) > 1024 * 1024:
-        raise ValueError("Missing or oversized README.md / 插件介绍缺失或过大")
+        raise ValueError("Missing or oversized README.md")
     readmes = {"default": overview.decode("utf-8")}
     for name, content in files.items():
         if not re.fullmatch(r"README\.[^.\/]+\.md", name):
             continue
         locale = name[len("README.") : -len(".md")]
         if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?", locale):
-            raise ValueError(f"Invalid README locale / README 语言标识无效 — {name}")
+            raise ValueError(f"Invalid README locale — {name}")
         if not content or len(content) > 1024 * 1024:
-            raise ValueError(f"Empty or oversized README / README 为空或过大 — {name}")
+            raise ValueError(f"Empty or oversized README — {name}")
         readmes[locale] = content.decode("utf-8")
     details = {
         "manifest": manifest,
@@ -217,13 +217,13 @@ def describe(registration, files, committed_at):
 
 def artifact(root, folder, digest):
     if not SHA256.fullmatch(digest):
-        raise ValueError(f"Invalid SHA-256 / 摘要格式无效 — {digest!r}")
+        raise ValueError(f"Invalid SHA-256 — {digest!r}")
     path = root / folder / (digest + ".json")
     if path.is_symlink() or path.parent.is_symlink():
-        raise ValueError(f"Unexpected link / 不允许链接 — {path}")
+        raise ValueError(f"Unexpected link — {path}")
     data = path.read_bytes()
     if sha(data) != digest:
-        raise ValueError(f"Digest mismatch / 文件摘要不符 — {path}")
+        raise ValueError(f"Digest mismatch — {path}")
     return data
 
 
@@ -231,7 +231,7 @@ def verify(root, expected=None, *, historical=False, reused=None):
     raw = artifact(root, "snapshots", expected) if historical else (root / "index.json").read_bytes()
     digest = sha(raw)
     if expected is not None and digest != expected:
-        raise ValueError("Unexpected snapshot / 索引与指定快照不一致")
+        raise ValueError("Unexpected snapshot")
     if not historical:
         artifact(root, "snapshots", digest)
     index = json.loads(raw)
@@ -245,7 +245,7 @@ def verify(root, expected=None, *, historical=False, reused=None):
         or not index["tool"].startswith(("winc ", "winc-registry "))
         or datetime.fromisoformat(index["publishedAt"]).tzinfo is None
     ):
-        raise ValueError("Invalid catalog / 索引无效")
+        raise ValueError("Invalid catalog")
     ids, paths = set(), set()
     for item in index.get("withdrawn", []):
         source = item.get("source", {}) if isinstance(item, dict) else {}
@@ -297,30 +297,30 @@ def verify(root, expected=None, *, historical=False, reused=None):
             or download.get("type") != "github-archive"
             or download.get("url") != archive_url
         ):
-            raise ValueError("Invalid withdrawal / 下架记录无效")
+            raise ValueError("Invalid withdrawal")
         validate_blocked_commits(item)
         ids.add(item["id"])
     for item in index["plugins"]:
         if item["id"] in ids:
-            raise ValueError("Duplicate plugin ID / 重复插件 ID")
+            raise ValueError("Duplicate plugin ID")
         ids.add(item["id"])
         if item.get("status") not in ("active", "deprecated"):
-            raise ValueError("Invalid publication state / 发布状态无效")
+            raise ValueError("Invalid publication state")
         blocked = validate_blocked_commits(item)
         if item["source"]["commit"] in blocked:
-            raise ValueError("Invalid publication state / 发布状态无效")
+            raise ValueError("Invalid publication state")
         replacement = item.get("replacement")
         if "replacement" in item and (
             not isinstance(replacement, str)
             or not PLUGIN_ID.fullmatch(replacement)
             or replacement == item["id"]
         ):
-            raise ValueError("Invalid replacement / 替代插件 ID 无效")
+            raise ValueError("Invalid replacement")
         if item.get("status") == "active" and "replacement" in item:
-            raise ValueError("Invalid replacement / 正常上架项不得带有替代插件")
+            raise ValueError("An active plugin cannot specify a replacement")
         path = (item["source"]["url"].casefold(), item["source"]["path"].casefold())
         if path in paths:
-            raise ValueError("Duplicate source / 来源目录重复")
+            raise ValueError("Duplicate source")
         paths.add(path)
         if reused and item == reused.get(item["id"]):
             continue
@@ -328,13 +328,13 @@ def verify(root, expected=None, *, historical=False, reused=None):
         record = json.loads(detail)
         hashes = record["files"]
         if not isinstance(hashes, dict) or not hashes:
-            raise ValueError("Invalid source file list / 源文件列表无效")
+            raise ValueError("Invalid source file list")
         validate_files(hashes)
         if any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in hashes.values()):
-            raise ValueError("Invalid source digest / 源文件摘要无效")
+            raise ValueError("Invalid source digest")
         files = {name: value.encode("utf-8") for name, value in record["metadataFiles"].items()}
         if any(name not in hashes or sha(content) != hashes[name] for name, content in files.items()):
-            raise ValueError("Metadata differs from source / 元数据与源文件不一致")
+            raise ValueError("Metadata differs from source")
         # Rebuild public metadata using source metadata and retain the remaining verified hashes.
         files.update({name: b"" for name in hashes if name not in files})
         rebuilt, metadata_detail = describe(record["registration"], files, item["source"]["committedAt"])
@@ -344,12 +344,12 @@ def verify(root, expected=None, *, historical=False, reused=None):
         expected_record["files"] = hashes
         rebuilt_detail = encode(expected_record)
         if rebuilt != item or rebuilt_detail != detail:
-            raise ValueError(f"Inconsistent catalog entry / 目录条目不一致 — {item['id']}")
+            raise ValueError(f"Inconsistent catalog entry — {item['id']}")
     published_entries = {entry["id"]: entry for entry in index["plugins"]}
     for item in index["plugins"]:
         replacement = item.get("replacement")
         if replacement and (
             replacement not in published_entries or published_entries[replacement].get("status") != "active"
         ):
-            raise ValueError("Invalid replacement / 替代插件必须仍处于正常上架状态")
+            raise ValueError("The replacement plugin must be active")
     return digest, index

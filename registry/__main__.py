@@ -84,7 +84,7 @@ def execute(args, lines):
         review.verify_repository(json.loads(metadata.read_bytes()))
         if args.command in ("review", "build"):
             lines.append(
-                f"Verified upstream / 已核验上游仓库 [{review.REPOSITORY}]({review.URL}) · ID {review.REPOSITORY_ID}\n"
+                f"Verified upstream [{review.REPOSITORY}]({review.URL}) · ID {review.REPOSITORY_ID}\n"
             )
     match args.command:
         case "check" | "review" | "build":
@@ -105,16 +105,16 @@ def execute(args, lines):
             propose(json.loads(args.plan.read_bytes()))
         case "verify":
             digest, index = verify(args.source, args.sha256, reused=published() if args.incremental else None)
-            return f"Plugins verified / 已核验插件 {len(index['plugins'])}\nIndex SHA-256 / 索引摘要 {digest}"
+            return f"Verified {len(index['plugins'])} plugins\nIndex SHA-256 {digest}"
         case "verify-archive":
             _, index = verify(args.source, args.sha256)
             matches = [item for item in index["plugins"] if item["id"] == args.plugin]
             if not matches:
-                raise ValueError(f"Plugin not found / 未找到插件 — {args.plugin}")
+                raise ValueError(f"Plugin not found — {args.plugin}")
             item = matches[0]
             detail = artifact(args.source, "details", item["detailSha256"])
             count = verify_archive(args.archive.read_bytes(), item, detail)
-            return f"Source files verified / 已核验源文件 {count}"
+            return f"Verified {count} source files"
         case "publish" | "rollback":
             activate(
                 args.root,
@@ -123,7 +123,7 @@ def execute(args, lines):
                 restored=args.restore,
                 reason=args.reason,
             )
-            return f"Active snapshot / 当前快照 — {args.sha256}"
+            return f"Active snapshot — {args.sha256}"
 
 
 def main():
@@ -143,7 +143,7 @@ def main():
         tarfile.TarError,
         zipfile.BadZipFile,
     ) as error:
-        lines.append(f"### Operation failed / 操作失败\n<pre>{html.escape(str(error))}</pre>")
+        lines.append(f"### Operation failed\n<pre>{html.escape(str(error))}</pre>")
         failed = True
     if lines:
         summary = "\n".join(lines)

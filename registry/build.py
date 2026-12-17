@@ -21,13 +21,13 @@ def git(*args):
 
 def unpack(commit, target, paths):
     if git("rev-parse", commit + "^{commit}").decode().strip() != commit:
-        raise ValueError(f"Expected a Git commit / 请指定 Git 提交 — {commit}")
+        raise ValueError(f"Expected a Git commit — {commit}")
     ancestor = subprocess.run(
         ["git", "-C", str(CACHE), "merge-base", "--is-ancestor", commit, "refs/heads/main"],
         check=False,
     )
     if ancestor.returncode:
-        raise ValueError(f"Commit outside upstream main history / 提交不在上游 main 历史中 — {commit}")
+        raise ValueError(f"Commit outside upstream main history — {commit}")
     # Archive only registered directories. Treat each path as a literal Git pathspec.
     selected = [":(literal)" + path for path in sorted(paths)]
     extract_archive(git("archive", commit, "--", *selected), target)
@@ -37,7 +37,7 @@ def extract_archive(data, target):
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         for member in archive:
             if not (member.isfile() or member.isdir()):
-                raise ValueError(f"Unsupported archive entry / 不支持的归档条目 — {member.name}")
+                raise ValueError(f"Unsupported archive entry — {member.name}")
             archive.extract(member, target, filter="data")
 
 
@@ -47,16 +47,16 @@ def catalog_entry(entry, folder, committed_at, stage=None):
     total = 0
     for path in folder.rglob("*"):
         if path.is_symlink():
-            raise ValueError(f"Unsupported source link / 不支持源码链接 — {path}")
+            raise ValueError(f"Unsupported source link — {path}")
         if path.is_file():
             size = path.stat().st_size
             total += size
             if size > 64 * 1024 * 1024 or total > 256 * 1024 * 1024 or len(files) >= 10000:
-                raise ValueError("Source exceeds size limit / 源码超出大小限制")
+                raise ValueError("Source exceeds size limit")
             files[path.relative_to(folder).as_posix()] = path.read_bytes()
     item, detail = describe(entry.read_text(encoding="utf-8"), files, committed_at)
     if item["id"] != entry.stem:
-        raise ValueError(f"{entry.name}: ID differs from plugin.json / 插件 ID 与清单不一致")
+        raise ValueError(f"{entry.name}: ID differs from plugin.json")
     if stage is not None:
         dest = stage / "details" / (item["detailSha256"] + ".json")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -66,9 +66,9 @@ def catalog_entry(entry, folder, committed_at, stage=None):
 
 def check_cache():
     if not CACHE.is_dir():
-        raise ValueError("Clone the official repository / 请按 docs/publication.zh-CN.md 创建上游缓存")
+        raise ValueError("Run bash .github/prepare-ci.sh to cache the official repository")
     if git("config", "--get", "remote.origin.url").decode().strip() != URL + ".git":
-        raise ValueError("Unexpected origin URL / 缓存的上游地址与官方仓库不匹配")
+        raise ValueError("Unexpected origin URL")
 
 
 def upstream_plugins(issues=None):
@@ -82,12 +82,12 @@ def upstream_plugins(issues=None):
             try:
                 data = parse_manifest(git("show", f"{head}:{path}"))
                 if not isinstance(data["id"], str) or not isinstance(data["version"], str):
-                    raise TypeError("Expected string ID and version / ID 和版本必须是字符串")
+                    raise TypeError("Expected string ID and version")
                 plugins[directory] = (data["id"], data["version"])
             except (ValueError, KeyError, TypeError) as error:
                 if issues is None:
                     raise ValueError(f"{path}: {error}") from error
-                issues[directory] = f"Invalid manifest / 清单无效 — {error}"
+                issues[directory] = f"Invalid manifest — {error}"
     return head, plugins
 
 
@@ -96,9 +96,7 @@ def check_coverage(entries):
     expected = {path: item[0] for path, item in latest.items()}
     actual = {reg["path"]: plugin for plugin, reg in entries.items()}
     if expected != actual:
-        raise ValueError(
-            f"Directory or ID mismatch / 目录或 ID 不一致 — {sorted(expected.items() ^ actual.items())}"
-        )
+        raise ValueError(f"Directory or ID mismatch — {sorted(expected.items() ^ actual.items())}")
 
 
 def prepare(entries, directory, work, *, stage=None):
@@ -117,7 +115,7 @@ def prepare(entries, directory, work, *, stage=None):
         try:
             items.append(catalog_entry(entry, folder, dates[reg["commit"]], stage))
         except (KeyError, TypeError, OSError, ValueError) as error:
-            raise ValueError(f"{entry.name} — Plugin validation failed / 插件校验失败 — {error}") from error
+            raise ValueError(f"{entry.name} — Plugin validation failed — {error}") from error
     return items
 
 
@@ -147,7 +145,7 @@ def write_catalog(items, work, output, *, withdrawn=(), reused=None):
             stamp = previous_stamp
     data = encode({**content, "publishedAt": stamp})
     if len(data) > 16 * 1024 * 1024:
-        raise ValueError("Index exceeds Winc's 16 MiB limit / 索引超出 Winc 的 16 MiB 上限")
+        raise ValueError("Index exceeds Winc's 16 MiB limit")
     snapshot = sha(data)
     (stage / "snapshots").mkdir(parents=True)
     (stage / "snapshots" / (snapshot + ".json")).write_bytes(data)

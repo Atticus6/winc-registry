@@ -7,10 +7,10 @@ import tomllib
 
 from semver import Version
 
-from . import ROOT, VALIDATOR, hidden, registrations
+from . import REPOSITORY, ROOT, VALIDATOR, hidden, registrations
 from .catalog import encode, sha
 from .github import api
-from .update import report
+from .update import update_table
 
 
 def tree_entries(head, kind, changes, current):
@@ -29,7 +29,7 @@ def tree_entries(head, kind, changes, current):
             or Version.parse(change["to"]) <= Version.parse(old["version"])
             or tomllib.loads(content) != (old | {"version": change["to"], "commit": head})
         ):
-            raise ValueError(f"Unexpected change / 提案内容不一致 — {plugin}")
+            raise ValueError(f"Unexpected change — {plugin}")
         files.append({"path": f"plugins/{plugin}.toml", "type": "blob", "mode": "100644", "content": content})
     return files
 
@@ -41,15 +41,15 @@ def submit(head, kind, changes, current, base, tree):
     owner = os.environ["GITHUB_REPOSITORY"].split("/")[0]
     previous = api(f"pulls?state=all&base=main&head={owner}:{branch}")
     if previous:
-        print(f"Already proposed / 已提交过 — {previous[0]['html_url']}")
+        print(f"Already proposed — {previous[0]['html_url']}")
         return None
     if len(changes) == 1:
         plugin, version = next(iter(versions.items()))
         title = f"{plugin} {changes[plugin]['from']} → {version}"
     else:
-        title = f"Update {len(changes)} official plugins / 更新 {len(changes)} 个官方插件"
+        title = f"Update {len(changes)} official plugins"
     if kind == "review":
-        title = "[Review / 需审核] " + title
+        title = "[Review] " + title
     new_tree = api("git/trees", "POST", base_tree=tree, tree=files)["sha"]
     # Reuse an orphaned branch after a failed PR request only when its entire tree matches.
     refs = api(f"git/matching-refs/heads/{branch}")
@@ -57,11 +57,21 @@ def submit(head, kind, changes, current, base, tree):
     if existing:
         commit = api("git/commits/" + existing["object"]["sha"])
         if commit["tree"]["sha"] != new_tree or [p["sha"] for p in commit["parents"]] != [base]:
-            raise ValueError("Branch has other changes / 机器人分支已有其他改动")
+            raise ValueError("Branch has other changes")
     else:
         commit = api("git/commits", "POST", message=title, tree=new_tree, parents=[base])
         api("git/refs", "POST", ref="refs/heads/" + branch, sha=commit["sha"])
-    pr = api("pulls", "POST", base="main", head=branch, title=title, body=report(head, {kind: changes}, {}))
+    upstream = f"[`{head[:10]}`](https://github.com/{REPOSITORY}/tree/{head})"
+    body = "\n\n".join(
+        [
+            update_table(head, kind, changes),
+            f"Upstream commit {upstream} · Select a plugin to compare revisions.",
+            "---",
+            update_table(head, kind, changes, zh=True),
+            f"上游提交 {upstream} · 点击插件 ID 查看版本差异。",
+        ]
+    )
+    pr = api("pulls", "POST", base="main", head=branch, title=title, body=body)
     print(f"- [{title}]({pr['html_url']})")
     return pr["number"], commit["sha"]
 
@@ -79,11 +89,11 @@ def merge_checked(number, commit, base):
                     pr["number"] == number and pr["base"]["sha"] == base for pr in run["pull_requests"]
                 )
             ):
-                raise ValueError("Checks failed or revisions do not match / 校验失败或提交与校验记录不符")
+                raise ValueError("Checks failed or revisions do not match")
             break
         time.sleep(30)
     else:
-        raise TimeoutError("Check timeout, PR remains open / 等待检查超时，保留 PR")
+        raise TimeoutError("Checks timed out. The pull request remains open.")
     pr = api(f"pulls/{number}")
     if (
         pr["state"] != "open"
@@ -93,23 +103,18 @@ def merge_checked(number, commit, base):
         or pr["base"]["sha"] != base
         or pr["mergeable_state"] != "clean"
     ):
-        print(
-            "Automatic merge skipped. Check the PR and branch rules. / 未自动合并，请核对 PR 状态和分支规则。"
-        )
+        print("Automatic merge skipped. Check the PR and branch rules.")
         return
     result = api(f"pulls/{number}/merge", "PUT", sha=commit, merge_method="squash")
     if not result["merged"]:
-        raise ValueError("GitHub declined merge / GitHub 未合并 PR")
-    print(
-        f"PR #{number} merged. Actions will publish the index after checks pass. / "
-        f"PR #{number} 已合并，主分支校验通过后将自动发布索引。"
-    )
+        raise ValueError("GitHub declined merge")
+    print(f"PR #{number} merged. Actions will publish the index after checks pass.")
 
 
 def propose(plan):
     base = os.environ["GITHUB_SHA"]
     if os.environ["GITHUB_REF"] != "refs/heads/main" or api("git/ref/heads/main")["object"]["sha"] != base:
-        raise ValueError("Registry changed during scan / 注册仓库已更新，请重新扫描")
+        raise ValueError("Registry changed during scan")
     tree = subprocess.check_output(["git", "rev-parse", base + "^{tree}"], text=True).strip()
     current = registrations(ROOT / "plugins")
     routine = None
@@ -121,4 +126,4 @@ def propose(plan):
         if os.getenv("AUTO_MERGE") == "true":
             merge_checked(*routine, base)
         else:
-            print("Auto-merge disabled. / 已关闭自动合并，请手动处理常规更新 PR。")
+            print("Auto-merge disabled.")
