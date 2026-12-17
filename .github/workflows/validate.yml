@@ -81,6 +81,7 @@ jobs:
         run: |
           args=(review --incremental)
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            export REGISTRY_REVIEW_PATH="$RUNNER_TEMP/review.json"
             args+=(--candidate "$GITHUB_WORKSPACE/proposal/plugins")
           elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
             SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
@@ -91,6 +92,14 @@ jobs:
             args+=(--metadata "$RUNNER_TEMP/upstream.json")
           fi
           "$RUNNER_TEMP/registry/bin/python" -m registry "${args[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          name: registry-review
+          path: ${{ runner.temp }}/review.json
+          retention-days: 7
+          overwrite: true
       - name: Verify the catalog / 核验插件目录
         id: verify
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

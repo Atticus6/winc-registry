@@ -117,7 +117,7 @@ def update_flags(old, new):
     return flags
 
 
-def compare(before, after):
+def compare(before, after, *, manual=None):
     rows, errors = [], []
     for plugin in sorted(before.keys() | after.keys()):
         old, new = before.get(plugin), after.get(plugin)
@@ -164,6 +164,8 @@ def compare(before, after):
             link = f"{URL}/compare/{old['commit']}..{new['commit']}"
         previous = old["version"] if old else "—"
         current = new["version"] if new else "—"
+        if manual is not None and notes:
+            manual.add(plugin)
         flags = " · ".join(notes) or "Update / 版本更新"
         rows.append(f"| [`{plugin}`]({link}) | {previous} | {current} | {flags} |")
     lines = ["### Registration changes / 注册变更", ""]
@@ -369,7 +371,8 @@ def run(action, lines, *, candidate=None, upstream=False, complete=False, verifi
             raise ValueError(
                 "Changing official or community ownership is not permitted / 不允许变更官方或社区归属"
             )
-        report, errors = compare(old_official, new_official)
+        manual = set()
+        report, errors = compare(old_official, new_official, manual=manual)
         old_community = {name: reg for name, reg in before.items() if reg["repository"] != REPOSITORY}
         new_community = {name: reg for name, reg in current.items() if reg["repository"] != REPOSITORY}
         rows, community_errors = community.compare(old_community, new_community)
@@ -388,5 +391,19 @@ def run(action, lines, *, candidate=None, upstream=False, complete=False, verifi
         lines.extend(report)
         if errors:
             raise ValueError("\n".join(errors))
+        if path := os.getenv("REGISTRY_REVIEW_PATH"):
+            permissions = {item["id"]: item.get("permissions", []) for item in items}
+            changes = [
+                {
+                    "id": name,
+                    "before": before.get(name, {}).get("version"),
+                    "after": current.get(name, {}).get("version"),
+                    "manual": name in manual or name in old_community or name in new_community,
+                    "process": "process" in permissions.get(name, []),
+                }
+                for name in sorted(before.keys() | current.keys())
+                if before.get(name) != current.get(name)
+            ]
+            Path(path).write_bytes(encode({"verified": len(pending), "changes": changes}))
     elif official and action in ("review", "build") and not complete and not incremental:
         lines.extend(upstream_report(official))
