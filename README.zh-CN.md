@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-Winc Registry 为 [Winc](https://github.com/DEEIX-AI/Winc) 发布[插件索引](https://raw.githubusercontent.com/DEEIX-AI/winc-register/main/index.json)，收录使用 v1 声明式清单的官方和社区插件。
+Winc Registry 为 [Winc](https://github.com/DEEIX-AI/Winc) 发布[插件索引](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json)，收录使用 v1 声明式清单的官方和社区插件。
 
 [提交插件](.github/CONTRIBUTING.zh-CN.md) · [插件规范](docs/plugins/README.zh-CN.md) · [维护指南](docs/publication.zh-CN.md)
 

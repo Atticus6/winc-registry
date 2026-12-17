@@ -48,7 +48,7 @@ class LifecycleTests(unittest.TestCase):
                 | {
                     "status": "deprecated",
                     "replacement": "acme.next",
-                    "review": "https://github.com/DEEIX-AI/winc-register/pull/123",
+                    "review": "https://github.com/DEEIX-AI/winc-registry/pull/123",
                 }
             )
         )
@@ -56,7 +56,7 @@ class LifecycleTests(unittest.TestCase):
             VALIDATOR.is_valid(
                 base
                 | {
-                    "review": "https://github.com/DEEIX-AI/winc-register/pull/124",
+                    "review": "https://github.com/DEEIX-AI/winc-registry/pull/124",
                     "transfer": {"from_owner_id": 8, "from_repository_id": 9},
                 }
             )
@@ -87,7 +87,7 @@ class LifecycleTests(unittest.TestCase):
             "owner_id": 11,
             "status": "deprecated",
             "replacement": "acme.next",
-            "review": "https://github.com/DEEIX-AI/winc-register/pull/2",
+            "review": "https://github.com/DEEIX-AI/winc-registry/pull/2",
             "transfer": {
                 "from_owner_id": 10,
                 "from_repository_id": 20,
@@ -138,7 +138,7 @@ class LifecycleTests(unittest.TestCase):
             "version": "2.0.0",
             "commit": "c" * 40,
             "status": "active",
-            "review": "https://github.com/DEEIX-AI/winc-register/pull/3",
+            "review": "https://github.com/DEEIX-AI/winc-registry/pull/3",
         }
         with self.assertRaisesRegex(ValueError, "Keep the blocked pin revoked"):
             review.split_entries({"acme.example": base}, None, {"acme.example": old}, [], False)
@@ -153,7 +153,7 @@ class LifecycleTests(unittest.TestCase):
             "source": source(owner="11", repository="21", commit="c" * 40),
         }
         registration = {
-            "review": "https://github.com/DEEIX-AI/winc-register/pull/4",
+            "review": "https://github.com/DEEIX-AI/winc-registry/pull/4",
             "transfer": {
                 "from_owner_id": 10,
                 "from_repository_id": 20,
@@ -168,7 +168,7 @@ class LifecycleTests(unittest.TestCase):
         old = published()
         item_source = source(owner="11", repository="21")
         registration = {
-            "review": "https://github.com/DEEIX-AI/winc-register/pull/5",
+            "review": "https://github.com/DEEIX-AI/winc-registry/pull/5",
             "transfer": {
                 "from_owner_id": 10,
                 "from_repository_id": 20,

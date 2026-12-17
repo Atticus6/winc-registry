@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Winc Registry publishes the [plugin index](https://raw.githubusercontent.com/DEEIX-AI/winc-register/main/index.json) for [Winc](https://github.com/DEEIX-AI/Winc). It lists official and community plugins that use the v1 declarative manifest.
+Winc Registry publishes the [plugin index](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json) for [Winc](https://github.com/DEEIX-AI/Winc). It lists official and community plugins that use the v1 declarative manifest.
 
 [Register a plugin](.github/CONTRIBUTING.md) · [Plugin specification](docs/plugins/README.md) · [Maintainer guide](docs/publication.md)
 

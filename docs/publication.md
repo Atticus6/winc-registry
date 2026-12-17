@@ -6,20 +6,20 @@ English · [简体中文](publication.zh-CN.md) · [Home](../README.md)
 
 [Registry checks](../.github/workflows/validate.yml) runs two read-only checks on pull requests. `Registry check` checks the proposal. `Registration review` uses the base branch’s tools to verify changed sources.
 
-On a push to `main`, GitHub Actions builds the index, verifies its SHA-256 and source commit, and commits [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-register/main/index.json) when its contents change. The first build with no registrations publishes an empty list.
+On a push to `main`, GitHub Actions builds the index, verifies its SHA-256 and source commit, and commits [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json) when its contents change. The first build with no registrations publishes an empty list.
 
-- Enable [GitHub Actions](https://github.com/DEEIX-AI/winc-register/settings/actions). Keep default workflow permissions read-only. Only the publication job requests `contents: write` through the built-in `GITHUB_TOKEN`.
+- Enable [GitHub Actions](https://github.com/DEEIX-AI/winc-registry/settings/actions). Keep default workflow permissions read-only. Only the publication job requests `contents: write` through the built-in `GITHUB_TOKEN`.
 - Branch rules must allow the publication job to push to `main`. The workflow skips superseded builds and never force-pushes.
-- Check [Registry checks](https://github.com/DEEIX-AI/winc-register/actions/workflows/validate.yml) → **Publish index**. To retry a failed publication, select **Run workflow** on the latest `main`. The last published index remains available.
+- Check [Registry checks](https://github.com/DEEIX-AI/winc-registry/actions/workflows/validate.yml) → **Publish index**. To retry a failed publication, select **Run workflow** on the latest `main`. The last published index remains available.
 
 ## Official plugin updates
 
-[Official plugin updates](https://github.com/DEEIX-AI/winc-register/actions/workflows/update.yml) checks registered official plugins every four hours at minute 17 UTC. It skips the scan when there are no official registrations. A scheduled check reuses the last clean scan for the same registry commit. An HTTP 304 or unchanged upstream SHA skips cloning and PR queries.
+[Official plugin updates](https://github.com/DEEIX-AI/winc-registry/actions/workflows/update.yml) checks registered official plugins every four hours at minute 17 UTC. It skips the scan when there are no official registrations. A scheduled check reuses the last clean scan for the same registry commit. An HTTP 304 or unchanged upstream SHA skips cloning and PR queries.
 
 ### Enable update PRs
 
-1. [Create an organization GitHub App](https://github.com/organizations/DEEIX-AI/settings/apps/new). Set the homepage to this repository, disable webhooks and grant **Contents** and **Pull requests** read and write access. Install it only on `DEEIX-AI/winc-register`.
-2. Under [Settings → Environments](https://github.com/DEEIX-AI/winc-register/settings/environments), create `registry-updates`. Select **Selected branches and tags** and allow only the branch `main`.
+1. [Create an organization GitHub App](https://github.com/organizations/DEEIX-AI/settings/apps/new). Set the homepage to this repository, disable webhooks and grant **Contents** and **Pull requests** read and write access. Install it only on `DEEIX-AI/winc-registry`.
+2. Under [Settings → Environments](https://github.com/DEEIX-AI/winc-registry/settings/environments), create `registry-updates`. Select **Selected branches and tags** and allow only the branch `main`.
 3. Add the following values to that environment. Generate the private key in the app settings. Store the entire PEM file as a secret.
 
 | Kind | Name | Value |

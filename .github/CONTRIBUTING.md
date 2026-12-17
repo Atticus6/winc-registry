@@ -61,7 +61,7 @@ Explain the impact in the PR. For status changes, add a `review` link to the Git
 ```toml
 status = "deprecated"
 replacement = "acme.new-plugin"
-review = "https://github.com/DEEIX-AI/winc-register/pull/123"
+review = "https://github.com/DEEIX-AI/winc-registry/pull/123"
 ```
 
 - **Removal.** Deleting a registration also unlists the plugin. The index retains its ID, last published version, source, download record and revocations. IDs cannot be reassigned.

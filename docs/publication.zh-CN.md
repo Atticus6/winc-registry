@@ -6,20 +6,20 @@
 
 [注册校验工作流](../.github/workflows/validate.yml)对 PR 执行两项只读检查。「注册文件校验」检查拟合并的文件，「插件收录审核」使用目标分支的工具核验变更来源。
 
-推送到 `main` 后，GitHub Actions 构建索引，核对 SHA-256 和来源提交。索引内容发生变化时，工作流自动提交 [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-register/main/index.json)。首次构建时没有注册文件，索引中的插件列表为空。
+推送到 `main` 后，GitHub Actions 构建索引，核对 SHA-256 和来源提交。索引内容发生变化时，工作流自动提交 [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json)。首次构建时没有注册文件，索引中的插件列表为空。
 
-- 启用 [GitHub Actions](https://github.com/DEEIX-AI/winc-register/settings/actions)，保留工作流默认只读权限。只有发布任务通过内置的 `GITHUB_TOKEN` 申请 `contents: write`。
+- 启用 [GitHub Actions](https://github.com/DEEIX-AI/winc-registry/settings/actions)，保留工作流默认只读权限。只有发布任务通过内置的 `GITHUB_TOKEN` 申请 `contents: write`。
 - 分支规则须允许发布任务向 `main` 推送。主分支有新提交时，工作流跳过旧构建，不执行强制推送。
-- 在[注册校验](https://github.com/DEEIX-AI/winc-register/actions/workflows/validate.yml)中查看「发布索引」。发布失败时保留原索引。修复后，选择最新的 `main`，点击 **Run workflow** 重新构建。
+- 在[注册校验](https://github.com/DEEIX-AI/winc-registry/actions/workflows/validate.yml)中查看「发布索引」。发布失败时保留原索引。修复后，选择最新的 `main`，点击 **Run workflow** 重新构建。
 
 ## 官方插件更新
 
-[官方插件更新](https://github.com/DEEIX-AI/winc-register/actions/workflows/update.yml)每 4 小时检查已收录的官方插件，按 UTC 时间在第 17 分钟运行。没有官方注册项时跳过扫描。注册仓库提交相同且上次扫描没有待处理项时，定时任务复用缓存。GitHub 返回 304 或上游 SHA 不变时，跳过克隆和 PR 查询。
+[官方插件更新](https://github.com/DEEIX-AI/winc-registry/actions/workflows/update.yml)每 4 小时检查已收录的官方插件，按 UTC 时间在第 17 分钟运行。没有官方注册项时跳过扫描。注册仓库提交相同且上次扫描没有待处理项时，定时任务复用缓存。GitHub 返回 304 或上游 SHA 不变时，跳过克隆和 PR 查询。
 
 ### 启用自动提 PR
 
-1. [创建组织 GitHub App](https://github.com/organizations/DEEIX-AI/settings/apps/new)。主页填写本仓库地址，关闭 Webhook，将 **Contents** 和 **Pull requests** 设为 **Read and write**。仅安装到 `DEEIX-AI/winc-register`。
-2. 在 [Settings → Environments](https://github.com/DEEIX-AI/winc-register/settings/environments) 创建 `registry-updates`，选择 **Selected branches and tags**，只允许 `main` 分支。
+1. [创建组织 GitHub App](https://github.com/organizations/DEEIX-AI/settings/apps/new)。主页填写本仓库地址，关闭 Webhook，将 **Contents** 和 **Pull requests** 设为 **Read and write**。仅安装到 `DEEIX-AI/winc-registry`。
+2. 在 [Settings → Environments](https://github.com/DEEIX-AI/winc-registry/settings/environments) 创建 `registry-updates`，选择 **Selected branches and tags**，只允许 `main` 分支。
 3. 在该环境中添加下表的变量和密钥。私钥在 GitHub App 设置中生成，完整的 PEM 文件内容只填入 Secret。
 
 | 类型 | 名称 | 值 |

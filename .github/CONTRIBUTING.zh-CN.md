@@ -61,7 +61,7 @@ github = "example"
 ```toml
 status = "deprecated"
 replacement = "acme.new-plugin"
-review = "https://github.com/DEEIX-AI/winc-register/pull/123"
+review = "https://github.com/DEEIX-AI/winc-registry/pull/123"
 ```
 
 - **下架**　删除注册文件也会下架插件。索引保留插件 ID、上次发布的版本、来源、下载信息和封禁记录。其他插件不能复用该 ID。
