@@ -1,0 +1,4 @@
+repository = "DEEIX-AI/winc-plugins"
+path = "plugins/zig"
+version = "1.1.1"
+commit = "59de07c8a1acb460e0d60472d6fc0c2f51077522"
