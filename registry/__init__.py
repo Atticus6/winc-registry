@@ -96,10 +96,7 @@ def check_tracked_files(root):
             blocked.append(repr(path))
         files[path] = metadata
     if blocked:
-        raise ValueError(
-            "Remove generated files, links or submodules from Git / 请从 Git 中移除构建产物、链接或子模块 — "
-            + ", ".join(blocked)
-        )
+        raise ValueError("Remove generated files, links or submodules from Git — " + ", ".join(blocked))
     return files
 
 
@@ -113,38 +110,36 @@ def registrations(directory: Path):
     ):
         return {}
     if directory.is_symlink() or not directory.is_dir():
-        raise ValueError("Expected a plugins directory / plugins 必须是目录")
+        raise ValueError("Expected a plugins directory")
     entries, sources, errors = {}, {}, []
     for entry in sorted(directory.iterdir()):
         if entry.is_symlink() or not entry.is_file() or entry.suffix != ".toml":
-            errors.append(f"{entry.name!r} — Expected a regular TOML file / 请使用普通 TOML 文件")
+            errors.append(f"{entry.name!r} — Expected a regular TOML file")
             continue
         plugin = entry.stem
         if not PLUGIN_ID.fullmatch(plugin):
-            errors.append(f"{entry.name!r} — Invalid Winc plugin ID / 插件 ID 无效")
+            errors.append(f"{entry.name!r} — Invalid Winc plugin ID")
             continue
         try:
             data = tomllib.loads(entry.read_text(encoding="utf-8"))
         except (UnicodeError, tomllib.TOMLDecodeError) as error:
-            errors.append(f"{entry.name} — Cannot read TOML / 无法解析 TOML — {error}")
+            errors.append(f"{entry.name} — Cannot read TOML — {error}")
             continue
         issues = list(VALIDATOR.iter_errors(data))
         if issues:
             for issue in issues:
-                errors.append(
-                    f"{entry.name} {issue.json_path} — Invalid field / 字段不符合规范 — {issue.message}"
-                )
+                errors.append(f"{entry.name} {issue.json_path} — Invalid field — {issue.message}")
             continue
         if not valid_identity(plugin, data):
-            errors.append(f"{entry.name} — Invalid namespace or repository identity / 命名空间或来源身份无效")
+            errors.append(f"{entry.name} — Invalid namespace or repository identity")
             continue
         path = data["path"]
         if not valid_source_path(path):
-            errors.append(f"{entry.name} — Invalid source path / 来源路径无效 — {path!r}")
+            errors.append(f"{entry.name} — Invalid source path — {path!r}")
             continue
         source = (data["repository"].casefold(), path.casefold())
         if source in sources:
-            errors.append(f"{entry.name} — Duplicate source directory / 来源目录重复 — {sources[source]}")
+            errors.append(f"{entry.name} — Duplicate source directory — {sources[source]}")
         sources[source] = entry.name
         entries[plugin] = data
     if errors:
@@ -159,18 +154,20 @@ def registrations(directory: Path):
             or entries[replacement].get("status", "active") != "active"
             or hidden(entries[replacement])
         ):
-            raise ValueError(f"{plugin} — Invalid replacement / 请为弃用插件指定其他正常收录的插件")
+            raise ValueError(f"{plugin} — Choose a different active plugin as the replacement")
         if (
             status in ("deprecated", "unlisted", "blocked") or "blocked_commits" in reg or "transfer" in reg
         ) and not reg.get("review"):
-            raise ValueError(f"{plugin} — Link the review / 请在 review 中提供审核依据链接")
+            raise ValueError(f"{plugin} — Provide a review link in the review field")
         transfer = reg.get("transfer")
         if transfer and (
             reg["repository"] == REPOSITORY
             or (transfer["from_owner_id"], transfer["from_repository_id"])
             == (reg["owner_id"], reg["repository_id"])
         ):
-            raise ValueError(f"{plugin} — Invalid transfer / 仅社区插件的来源身份变更需要交接")
+            raise ValueError(
+                f"{plugin} — Only community plugins can transfer to a different owner or repository"
+            )
     return entries
 
 

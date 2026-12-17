@@ -52,7 +52,7 @@ def request(repository, endpoint, *, method="GET", etag=None, read_actions=False
         if wait <= 0:
             wait = 60 * (2**attempt)
         if method != "GET" or attempt == 2 or wait > 120:
-            raise ValueError(f"GitHub HTTP {status} — Rate limited / 已限流，请在 {wait} 秒后重试")
+            raise ValueError(f"GitHub HTTP {status} — Rate limited. Retry in {wait} seconds.")
         time.sleep(wait)
 
 
@@ -74,7 +74,7 @@ def pending_plugins():
             yield from items
             if len(items) < 100:
                 return
-        raise ValueError("PR query reached the page limit / PR 查询达到分页上限，已中止更新")
+        raise ValueError("PR query reached the page limit")
 
     pending = set()
     for pr in pages("pulls?state=open&base=main"):

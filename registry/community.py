@@ -30,7 +30,7 @@ def command(*args):
 
 def verify_identity(info, reg):
     if not isinstance(info, dict) or not isinstance(info.get("owner"), dict):
-        raise TypeError("Invalid GitHub repository metadata / GitHub 仓库元数据无效")
+        raise TypeError("Invalid GitHub repository metadata")
     if (
         info.get("id") != reg["repository_id"]
         or info["owner"].get("id") != reg["owner_id"]
@@ -40,10 +40,10 @@ def verify_identity(info, reg):
         or info.get("archived") is not False
         or info.get("disabled") is not False
     ):
-        raise ValueError("Community repository identity or status mismatch / 社区仓库身份或状态异常")
+        raise ValueError("Community repository identity or status mismatch")
     branch = info.get("default_branch")
     if not isinstance(branch, str) or branch.startswith("-"):
-        raise ValueError("Invalid default branch / 默认分支无效")
+        raise ValueError("Invalid default branch")
     command("check-ref-format", "refs/heads/" + branch)
     return branch
 
@@ -57,7 +57,7 @@ def open_repository(reg):
     if not cache.exists():
         command("clone", "--bare", "--", url, cache)
     if command("-C", cache, "config", "--get", "remote.origin.url").decode().strip() != url:
-        raise ValueError("Unexpected community cache origin / 社区仓库缓存来源异常")
+        raise ValueError("Unexpected community cache origin")
     command(
         "-C", cache, "fetch", "--no-tags", "origin", "+refs/heads/" + branch + ":refs/heads/registry-default"
     )
@@ -71,7 +71,7 @@ def git(cache, *args):
 def validate_commit(cache, reg):
     commit = reg["commit"]
     if git(cache, "rev-parse", commit + "^{commit}").decode().strip() != commit:
-        raise ValueError("Invalid pinned commit / 固定提交无效")
+        raise ValueError("Invalid pinned commit")
     git(cache, "merge-base", "--is-ancestor", commit, "refs/heads/registry-default")
 
 
@@ -90,7 +90,7 @@ def prepare(entries, directory, work, *, stage=None):
             caches[repository] = open_repository(reg), identity
         cache, expected = caches[repository]
         if identity != expected:
-            raise ValueError("Conflicting repository identity / 同一仓库的身份不一致")
+            raise ValueError("Conflicting repository identity")
         target = work / "community" / hashlib.sha256((repository + plugin).encode()).hexdigest()
         extract(cache, reg, target)
         entry = directory / (plugin + ".toml")
@@ -108,24 +108,24 @@ def compare(before, after):
             continue
         reg = new or old
         url = "https://github.com/" + reg["repository"]
-        notes = ["Manual review / 需人工审核"]
+        notes = ["Manual review"]
         if old and new:
             old_status = old.get("status", "active")
             new_status = new.get("status", "active")
             if old_status != new_status:
-                notes.append(f"Status {old_status} → {new_status} / 状态变更")
+                notes.append(f"Status {old_status} → {new_status}")
             if old.get("replacement") != new.get("replacement") and new.get("replacement"):
-                notes.append(f"Replacement / 替代插件 `{new['replacement']}`")
+                notes.append(f"Replacement `{new['replacement']}`")
             if old.get("blocked_commits") != new.get("blocked_commits"):
-                notes.append("Blocked commits / 封禁提交")
+                notes.append("Blocked commits")
             if any(old[k] != new[k] for k in ("owner_id", "repository_id")):
-                notes.append("Ownership transfer / 维护权交接，核对授权及来源")
+                notes.append("Ownership transfer, verify authorization and source")
             elif old["repository"] != new["repository"]:
-                notes.append("Repository renamed, verify identity / 仓库名称变更，需核对身份")
+                notes.append("Repository renamed, verify identity")
             if old.get("authors") != new.get("authors"):
-                notes.append("Credits / 署名变更")
+                notes.append("Credits")
             if old["path"] != new["path"]:
-                notes.append("Source directory / 来源目录")
+                notes.append("Source directory")
             if (old["commit"] != new["commit"] or old["path"] != new["path"]) and not hidden(new):
                 unchanged_move = False
                 if old["repository_id"] == new["repository_id"]:
@@ -140,9 +140,7 @@ def compare(before, after):
                         and git(cache, "rev-parse", old_tree) == git(cache, "rev-parse", new_tree)
                     )
                 if Version.parse(new["version"]) <= Version.parse(old["version"]) and not unchanged_move:
-                    errors.append(
-                        plugin + " — Source changes require a higher version / 来源变更必须提升版本号"
-                    )
+                    errors.append(plugin + " — Source changes require a higher version")
         if old and new and old["repository_id"] == new["repository_id"] and old["commit"] != new["commit"]:
             url += "/compare/" + old["commit"] + ".." + new["commit"]
         else:

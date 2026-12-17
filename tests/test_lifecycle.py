@@ -71,7 +71,7 @@ class LifecycleTests(unittest.TestCase):
         }
         lines, errors = review.compare({"acme.example": old}, {})
         self.assertFalse(errors)
-        self.assertTrue(any("Removal / 下架" in line for line in lines))
+        self.assertTrue(any("Removal" in line for line in lines))
 
     def test_community_status_and_transfer_changes_are_visible_in_pr_review(self):
         old = {
@@ -96,7 +96,7 @@ class LifecycleTests(unittest.TestCase):
         rows, errors = community.compare({"acme.example": old}, {"acme.example": new})
         self.assertFalse(errors)
         self.assertIn("Status active → deprecated", rows[0])
-        self.assertIn("替代插件 `acme.next`", rows[0])
+        self.assertIn("Replacement `acme.next`", rows[0])
         self.assertIn("Ownership transfer", rows[0])
 
     def test_withdrawal_retains_blocked_state_and_all_blocked_shas(self):

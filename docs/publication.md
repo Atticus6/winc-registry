@@ -6,7 +6,7 @@ English · [简体中文](publication.zh-CN.md) · [Home](../README.md)
 
 [Registry checks](../.github/workflows/validate.yml) runs two read-only checks on pull requests. `Registry check` checks the proposal. `Registration review` uses the base branch’s tools to verify changed sources.
 
-After each PR check, [Registry review comment](../.github/workflows/review-comment.yml) updates a single `github-actions[bot]` comment with the result, review flags and a link to the run. The job uses `pull-requests: write` and runs code from the default branch only, including for fork PRs. It requires no GitHub App. A failed comment does not change check results. To refresh a comment, rerun the checks for the current PR head.
+Actions jobs and run summaries use English. After each PR check, [Registry review comment](../.github/workflows/review-comment.yml) updates a single `github-actions[bot]` comment with the result, review flags and a link to the run. The English section appears first, followed by Simplified Chinese. The job uses `pull-requests: write` and runs code from the default branch only, including for fork PRs. It requires no GitHub App. A failed comment does not change check results. To refresh a comment, rerun the checks for the current PR head.
 
 On a push to `main`, GitHub Actions builds the index, verifies its SHA-256 and source commit, and commits [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json) when its contents change. The first build with no registrations publishes an empty list.
 

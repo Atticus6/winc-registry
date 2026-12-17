@@ -1,4 +1,4 @@
-name: Official plugin updates / 官方插件更新
+name: Official plugin updates
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: 'Preview changes without opening PRs / 仅预览变更，不创建 PR'
+        description: 'Preview changes without opening PRs'
         type: boolean
         default: true
 
@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   update:
+    name: Check official plugins
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -32,14 +33,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Restore the last clean scan / 读取最近一次无待处理项的扫描
+      - name: Restore the last clean scan
         if: github.event_name == 'schedule'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/scan.json
           key: scan-v2-${{ github.sha }}-latest
           restore-keys: scan-v2-${{ github.sha }}-
-      - name: Check upstream main / 检查上游 main 分支
+      - name: Check the upstream main branch
         id: upstream
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,10 +49,10 @@ jobs:
           python="$RUNNER_TEMP/registry/bin/python"
           "$python" -m pip install -r registry/requirements.txt
           "$python" -m registry probe
-      - name: Prepare upstream / 准备上游仓库
+      - name: Prepare upstream
         if: steps.upstream.outputs.head != ''
         run: bash .github/prepare-ci.sh
-      - name: Check and validate updates / 检查并校验更新
+      - name: Check and validate updates
         id: plan
         if: steps.upstream.outputs.head != ''
         env:
@@ -66,18 +67,18 @@ jobs:
             if [[ -n "$CLIENT_ID" && "$PREVIEW" != true ]]; then
               echo 'submit=true' >> "$GITHUB_OUTPUT"
             elif [[ "$PREVIEW" == true ]]; then
-              echo 'Preview complete. No PRs opened. / 预览完成，未创建 PR。' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Preview complete. No pull requests opened.' >> "$GITHUB_STEP_SUMMARY"
             else
-              echo 'Preview only. Configure REGISTRY_APP_CLIENT_ID to open PRs. / 当前仅预览，配置 REGISTRY_APP_CLIENT_ID 后可创建 PR。' >> "$GITHUB_STEP_SUMMARY"
+              echo 'Set REGISTRY_APP_CLIENT_ID to open pull requests. This run only generated a preview.' >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
-      - name: Cache a completed scan / 保存无待处理项的扫描结果
+      - name: Cache a completed scan
         if: github.event_name == 'schedule' && (steps.plan.outputs.clean == 'true' || steps.upstream.outputs.refreshed == 'true')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/scan.json
           key: scan-v2-${{ github.sha }}-${{ hashFiles('.cache/scan.json') }}
-      - name: Request a repository-scoped token / 申请仓库级短期令牌
+      - name: Request a repository-scoped token
         id: app
         if: steps.plan.outputs.submit == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -86,7 +87,7 @@ jobs:
           private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Submit checked updates / 提交已核验的更新
+      - name: Submit checked updates
         if: steps.plan.outputs.submit == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}

@@ -4,15 +4,15 @@
 
 ## 索引发布
 
-[注册校验工作流](../.github/workflows/validate.yml)对 PR 执行两项只读检查。「注册文件校验」检查拟合并的文件，「插件收录审核」使用目标分支的工具核验变更来源。
+[注册校验工作流](../.github/workflows/validate.yml)对 PR 执行两项只读检查。`Registry check` 检查拟合并的文件，`Registration review` 使用目标分支的工具核验变更来源。
 
-PR 校验结束后，[收录审核评论](../.github/workflows/review-comment.yml)会在同一条 `github-actions[bot]` 评论中更新校验结果、人工复核项和运行报告链接。评论任务使用 `pull-requests: write` 权限，仅运行默认分支的代码，支持来自 fork 的 PR，无需配置 GitHub App。评论失败不影响校验结果。重新运行 PR 最新提交的校验可刷新评论。
+GitHub Actions 的任务和运行摘要使用英文。PR 校验结束后，[收录审核评论](../.github/workflows/review-comment.yml)会在同一条 `github-actions[bot]` 评论中更新校验结果、人工复核项和报告链接。评论上半部分为英文，下半部分为简体中文。评论任务使用 `pull-requests: write` 权限，仅运行默认分支的代码，支持来自 fork 的 PR，无需配置 GitHub App。评论失败不影响校验结果。重新运行 PR 最新提交的校验可刷新评论。
 
 推送到 `main` 后，GitHub Actions 构建索引，核对 SHA-256 和来源提交。索引内容发生变化时，工作流自动提交 [index.json](https://raw.githubusercontent.com/DEEIX-AI/winc-registry/main/index.json)。首次构建时没有注册文件，索引中的插件列表为空。
 
 - 启用 [GitHub Actions](https://github.com/DEEIX-AI/winc-registry/settings/actions)，保留工作流默认只读权限。只有发布任务通过内置的 `GITHUB_TOKEN` 申请 `contents: write`。
 - 分支规则须允许发布任务向 `main` 推送。主分支有新提交时，工作流跳过旧构建，不执行强制推送。
-- 在[注册校验](https://github.com/DEEIX-AI/winc-registry/actions/workflows/validate.yml)中查看「发布索引」。发布失败时保留原索引。修复后，选择最新的 `main`，点击 **Run workflow** 重新构建。
+- 在[注册校验](https://github.com/DEEIX-AI/winc-registry/actions/workflows/validate.yml)中查看 **Publish index**。发布失败时保留原索引。修复后，选择最新的 `main`，点击 **Run workflow** 重新构建。
 
 ## 官方插件更新
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 MARKER = "<!-- winc-registry-review -->"
-CHECKS = ("Registry check / 注册文件校验", "Registration review / 插件收录审核")
+CHECKS = {"Registry check": "注册文件校验", "Registration review": "插件收录审核"}
 
 
 def api(endpoint, *, method="GET", body=None):
@@ -20,13 +20,13 @@ def api(endpoint, *, method="GET", body=None):
     return json.loads(subprocess.check_output(args))
 
 
-def summary(data):
-    # Treat the PR artifact as data only. Never copy arbitrary Markdown or URLs into the comment.
+def summary(data, *, zh):
+    # Never copy Markdown, links or executable content from a PR artifact.
     changes, verified = data["changes"], data["verified"]
     if not isinstance(changes, list) or type(verified) is not int or verified < 0:
         raise ValueError
     if not changes:
-        return ["No registration changes. / 注册信息无变化。"]
+        return ["本次没有插件注册变更。" if zh else "No plugin registrations changed."]
     added = removed = manual = process = 0
     rows = []
     for item in changes:
@@ -47,45 +47,71 @@ def summary(data):
         if len(rows) < 50:
             flags = []
             if item["manual"]:
-                flags.append("Manual / 人工审核")
+                flags.append("人工审核" if zh else "Manual review")
             if item["process"]:
                 flags.append("`process`")
             rows.append(f"| `{name}` | {old or '—'} | {new or '—'} | {' · '.join(flags) or '—'} |")
-    lines = [
-        f"Added / 新增 **{added}** · Changed / 修改 **{len(changes) - added - removed}** · Removed / 删除 **{removed}**",
-        f"Verified / 本次核验 **{verified}** · Manual review / 需人工审核 **{manual}**",
-    ]
+    count = len(changes)
+    counts = (added, count - added - removed, removed, verified, manual)
+    labels = (
+        ("新增", "修改", "删除", "已核验", "需人工审核")
+        if zh
+        else ("Added", "Changed", "Removed", "Verified", "Manual review")
+    )
+    lines = [" · ".join(f"{label} **{n}**" for label, n in zip(labels, counts, strict=True) if n)]
     if process:
         lines.append(
-            f"⚠️ Check commands and tools for `process` access. / 请核对 **{process}** 个插件的进程执行权限及外部工具。"
+            f"{process} 个插件申请了 `process` 权限。请核对它们调用的命令和外部工具。"
+            if zh
+            else f"{process} {'plugin requests' if process == 1 else 'plugins request'} `process` access. Review the commands and external tools."
         )
+    shown = str(count) if count == len(rows) else f"{len(rows)}/{count}"
+    title = f"插件明细（{shown}）" if zh else f"Plugin details ({shown})"
+    header = "| 插件 | 原版本 | 新版本 | 复核项 |" if zh else "| Plugin | Before | After | Review |"
     return lines + [
-        f"<details><summary>Plugin details / 插件明细（{len(rows)}/{len(changes)}）</summary>",
-        "| Plugin / 插件 | Before / 原版本 | After / 新版本 | Review / 复核项 |\n|---|---|---|---|\n"
-        + "\n".join(rows),
+        f"<details><summary>{title}</summary>",
+        "\n".join([header, "|---|---|---|---|", *rows]),
         "</details>",
     ]
 
 
 def render(run, jobs, report):
-    results = {job["name"]: job["conclusion"] for job in jobs}
-    passed = run["conclusion"] == "success" and all(results.get(name) == "success" for name in CHECKS)
-    title = "✅ Checks passed / 校验通过" if passed else "❌ Checks incomplete or failed / 校验未通过"
-    lines = [MARKER, f"### Winc Registry · {title}"]
+    checks = {job["name"]: job for job in jobs}
+    passed = run["conclusion"] == "success" and all(
+        checks.get(name, {}).get("conclusion") == "success" for name in CHECKS
+    )
+    blocks = [[], []]
     if passed:
+        titles = ("Checks passed", "自动校验通过")
         try:
             if report.stat().st_size > 1024 * 1024:
                 raise ValueError
-            lines.extend(summary(json.loads(report.read_bytes())))
+            data = json.loads(report.read_bytes())
+            blocks = [summary(data, zh=False), summary(data, zh=True)]
         except (OSError, ValueError, TypeError, KeyError, RecursionError):
-            lines.append("Details unavailable. See the run summary. / 明细不可用，请查看运行摘要。")
+            blocks = [
+                ["Plugin details are unavailable. See the full report."],
+                ["插件明细不可用，请查看完整报告。"],
+            ]
     else:
-        lines.append("\n".join(f"- {name} — {results.get(name) or 'missing'}" for name in CHECKS))
-        for job in jobs:
-            if job["name"] in CHECKS and job["conclusion"] != "success":
-                lines.append(f"[{job['name']} · Logs / 日志]({job['html_url']})")
-    lines.append(f"[`{run['head_sha'][:7]}` · Full report / 完整报告]({run['html_url']})")
-    return "\n\n".join(lines)
+        titles = ("Checks failed or incomplete", "自动校验未通过")
+        for name, zh in CHECKS.items():
+            job = checks.get(name)
+            if job and job["conclusion"] == "success":
+                continue
+            if job and job.get("html_url"):
+                blocks[0].append(f"[{name} · View logs]({job['html_url']})")
+                blocks[1].append(f"[{zh} · 查看日志]({job['html_url']})")
+            else:
+                blocks[0].append(f"{name} did not run.")
+                blocks[1].append(f"未执行{zh}。")
+    icon = "✅" if passed else "❌"
+    sections = []
+    for title, lines, link in zip(titles, blocks, ("Full report", "完整报告"), strict=True):
+        heading = f"### {icon} {title}"
+        footer = f"[{link}]({run['html_url']}) · `{run['head_sha'][:7]}`"
+        sections.append("\n\n".join([heading, *lines, footer]))
+    return MARKER + "\n\n" + "\n\n---\n\n".join(sections)
 
 
 def post(run, report):

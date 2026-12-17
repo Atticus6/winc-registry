@@ -1,18 +1,36 @@
-## Summary / 变更说明
+<!-- Use either language or keep both sections. For tooling and documentation, omit the plugin table.
+可任选一种语言或保留双语。工具和文档变更可删除插件表格。 -->
 
-<!-- Describe the change and its impact. / 说明变更内容及影响。 -->
+## Summary
 
-| Plugin ID / 插件 ID | Before / 原版本 | After / 新版本 | Upstream commit / 上游提交 |
+<!-- Describe the change and its impact. Link each plugin to its pinned upstream commit. -->
+
+| Plugin | Before | After | Upstream commit |
 | --- | --- | --- | --- |
 | | | | |
 
-<!-- Remove the table for tooling or documentation changes. / 工具或文档变更请删除表格。 -->
+**Review**
 
-## Review / 审核要点
+<!-- List commands, permissions and external tools. Link the approval for any transfer or removal. -->
 
-<!-- List changes to commands, permissions and dependencies. Link evidence for transfers or removals.
-列出命令、权限和依赖变化。转交或下架请附审核依据。 -->
+**Checks**
 
-## Checks / 校验结果
+<!-- List the checks you ran and their results. -->
 
-<!-- List the checks you ran and their results. / 列出已执行的检查及结果。 -->
+---
+
+## 变更说明
+
+<!-- 说明变更及影响，在表格中附上每个插件的上游提交链接。 -->
+
+| 插件 | 原版本 | 新版本 | 上游提交 |
+| --- | --- | --- | --- |
+| | | | |
+
+**审核要点**
+
+<!-- 列出命令、权限和外部工具。涉及维护权转交或下架时，请附审核依据。 -->
+
+**校验结果**
+
+<!-- 列出已执行的检查及结果。 -->

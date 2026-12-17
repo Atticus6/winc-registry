@@ -1,4 +1,4 @@
-name: Registry checks / 注册校验
+name: Registry checks
 
 on:
   pull_request:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   proposal:
-    name: Registry check / 注册文件校验
+    name: Registry check
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
       # Exercise changes to the tooling on an isolated runner, without deployment credentials.
-      - name: Check proposed registrations / 校验拟合并的注册文件
+      - name: Check proposed registrations
         run: |
           python3 -m venv "$RUNNER_TEMP/registry"
           python="$RUNNER_TEMP/registry/bin/python"
@@ -33,7 +33,7 @@ jobs:
           "$python" -m registry check
 
   registration:
-    name: Registration review / 插件收录审核
+    name: Registration review
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -53,7 +53,7 @@ jobs:
           ref: ${{ github.sha }}
           path: proposal
           persist-credentials: false
-      - name: Validate the registration files / 预检注册文件
+      - name: Validate the registration files
         id: plan
         working-directory: registry
         run: |
@@ -65,16 +65,16 @@ jobs:
           else
             "$python" -m registry check --incremental
           fi
-      - name: Prepare upstream / 准备上游仓库
+      - name: Prepare upstream
         if: steps.plan.outputs.official == 'true'
         working-directory: registry
         run: bash .github/prepare-ci.sh
-      - name: Read official repository metadata / 读取官方仓库信息
+      - name: Read official repository metadata
         if: steps.plan.outputs.official == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api repos/DEEIX-AI/winc-plugins > "$RUNNER_TEMP/upstream.json"
-      - name: Verify upstream and review changes / 核验上游并审核变更
+      - name: Verify upstream and review changes
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: registry
@@ -100,7 +100,7 @@ jobs:
           path: ${{ runner.temp }}/review.json
           retention-days: 7
           overwrite: true
-      - name: Verify the catalog / 核验插件目录
+      - name: Verify the catalog
         id: verify
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         working-directory: registry
@@ -118,7 +118,7 @@ jobs:
           retention-days: 14
 
   publish:
-    name: Publish index / 发布索引
+    name: Publish index
     needs: registration
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
@@ -133,7 +133,7 @@ jobs:
         with:
           name: winc-registry-${{ github.sha }}
           path: ${{ runner.temp }}/catalog
-      - name: Update index.json on main / 更新主分支索引
+      - name: Update index.json on main
         shell: bash
         env:
           INDEX_SHA256: ${{ needs.registration.outputs.index-sha256 }}
@@ -145,13 +145,13 @@ jobs:
           if [[ -f index.json ]] && jq -es '
             map(del(.registryCommit, .publishedAt)) | .[0] == .[1]
           ' index.json "$candidate" >/dev/null; then
-            echo 'Index unchanged. / 索引内容未变。' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Index unchanged.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           head="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
           if [[ "$head" != "$GITHUB_SHA" ]]; then
-            echo 'Skipped superseded build. / 主分支已更新，跳过旧构建。' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Skipped publication because main has advanced.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           cp "$candidate" index.json
@@ -160,4 +160,4 @@ jobs:
             commit -m "Publish plugin index for $GITHUB_SHA" -- index.json
           # A concurrent merge makes this fast-forward push fail. Never rebase a stale index.
           git push origin HEAD:refs/heads/main
-          echo "Published index.json / 已发布索引 · $INDEX_SHA256" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published index.json · SHA-256 $INDEX_SHA256" >> "$GITHUB_STEP_SUMMARY"
