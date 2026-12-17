@@ -1,0 +1,96 @@
+name: Official plugin updates / 官方插件更新
+
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: 'Preview changes without opening PRs / 仅预览变更，不创建 PR'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: official-plugin-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    environment: registry-updates
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore the last clean scan / 读取最近一次无待处理项的扫描
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/scan.json
+          key: scan-v2-${{ github.sha }}-latest
+          restore-keys: scan-v2-${{ github.sha }}-
+      - name: Check upstream main / 检查上游 main 分支
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/registry"
+          python="$RUNNER_TEMP/registry/bin/python"
+          "$python" -m pip install -r registry/requirements.txt
+          "$python" -m registry probe
+      - name: Prepare upstream / 准备上游仓库
+        if: steps.upstream.outputs.head != ''
+        run: bash .github/prepare-ci.sh
+      - name: Check and validate updates / 检查并校验更新
+        id: plan
+        if: steps.upstream.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.upstream.outputs.head }}
+          CLIENT_ID: ${{ vars.REGISTRY_APP_CLIENT_ID }}
+          PREVIEW: ${{ inputs.preview }}
+        run: |
+          "$RUNNER_TEMP/registry/bin/python" -m registry preview --metadata .cache/upstream.json \
+            --head "$HEAD_SHA" --open-prs --output "$RUNNER_TEMP/plan.json"
+          if [[ -f "$RUNNER_TEMP/plan.json" ]]; then
+            if [[ -n "$CLIENT_ID" && "$PREVIEW" != true ]]; then
+              echo 'submit=true' >> "$GITHUB_OUTPUT"
+            elif [[ "$PREVIEW" == true ]]; then
+              echo 'Preview complete. No PRs opened. / 预览完成，未创建 PR。' >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo 'Preview only. Configure REGISTRY_APP_CLIENT_ID to open PRs. / 当前仅预览，配置 REGISTRY_APP_CLIENT_ID 后可创建 PR。' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - name: Cache a completed scan / 保存无待处理项的扫描结果
+        if: github.event_name == 'schedule' && (steps.plan.outputs.clean == 'true' || steps.upstream.outputs.refreshed == 'true')
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/scan.json
+          key: scan-v2-${{ github.sha }}-${{ hashFiles('.cache/scan.json') }}
+      - name: Request a repository-scoped token / 申请仓库级短期令牌
+        id: app
+        if: steps.plan.outputs.submit == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.REGISTRY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Submit checked updates / 提交已核验的更新
+        if: steps.plan.outputs.submit == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          ACTIONS_READ_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ vars.REGISTRY_AUTO_MERGE != 'false' }}
+        run: |
+          "$RUNNER_TEMP/registry/bin/python" -m registry propose "$RUNNER_TEMP/plan.json" | tee -a "$GITHUB_STEP_SUMMARY"

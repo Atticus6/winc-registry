@@ -1,0 +1,154 @@
+name: Registry checks / 注册校验
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: [index.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proposal:
+    name: Registry check / 注册文件校验
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Exercise changes to the tooling on an isolated runner, without deployment credentials.
+      - name: Check proposed registrations / 校验拟合并的注册文件
+        run: |
+          python3 -m venv "$RUNNER_TEMP/registry"
+          python="$RUNNER_TEMP/registry/bin/python"
+          "$python" -m pip install -r registry/requirements.txt
+          "$python" -m registry check
+
+  registration:
+    name: Registration review / 插件收录审核
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      index-sha256: ${{ steps.verify.outputs.sha256 }}
+    steps:
+      # Only the base checkout supplies Python code and dependencies for PR review.
+      # Keep the full proposal Git index to detect forced artifacts and tooling changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: registry
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.sha }}
+          path: proposal
+          persist-credentials: false
+      - name: Validate the registration files / 预检注册文件
+        id: plan
+        working-directory: registry
+        run: |
+          python3 -m venv "$RUNNER_TEMP/registry"
+          python="$RUNNER_TEMP/registry/bin/python"
+          "$python" -m pip install -r registry/requirements.txt
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            "$python" -m registry check --incremental --directory "$GITHUB_WORKSPACE/proposal/plugins"
+          else
+            "$python" -m registry check --incremental
+          fi
+      - name: Prepare upstream / 准备上游仓库
+        if: steps.plan.outputs.official == 'true'
+        working-directory: registry
+        run: bash .github/prepare-ci.sh
+      - name: Read official repository metadata / 读取官方仓库信息
+        if: steps.plan.outputs.official == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/DEEIX-AI/winc-plugins > "$RUNNER_TEMP/upstream.json"
+      - name: Verify upstream and review changes / 核验上游并审核变更
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: registry
+        run: |
+          args=(review --incremental)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            args+=(--candidate "$GITHUB_WORKSPACE/proposal/plugins")
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+            export SOURCE_DATE_EPOCH
+            args=(build --incremental)
+          fi
+          if [[ -f "$RUNNER_TEMP/upstream.json" ]]; then
+            args+=(--metadata "$RUNNER_TEMP/upstream.json")
+          fi
+          "$RUNNER_TEMP/registry/bin/python" -m registry "${args[@]}"
+      - name: Verify the catalog / 核验插件目录
+        id: verify
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        working-directory: registry
+        run: |
+          digest="$(sha256sum dist/plugins/v1/index.json | cut -d' ' -f1)"
+          "$RUNNER_TEMP/registry/bin/python" -m registry verify --incremental --sha256 "$digest"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.verify.outputs.sha256 != ''
+        with:
+          name: winc-registry-${{ github.sha }}
+          path: registry/dist/plugins/v1/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  publish:
+    name: Publish index / 发布索引
+    needs: registration
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: winc-registry-${{ github.sha }}
+          path: ${{ runner.temp }}/catalog
+      - name: Update index.json on main / 更新主分支索引
+        shell: bash
+        env:
+          INDEX_SHA256: ${{ needs.registration.outputs.index-sha256 }}
+        run: |
+          candidate="$RUNNER_TEMP/catalog/index.json"
+          echo "$INDEX_SHA256  $candidate" | sha256sum -c -
+          jq -e --arg sha "$GITHUB_SHA" '.registryCommit == $sha' "$candidate" >/dev/null
+
+          if [[ -f index.json ]] && jq -es '
+            map(del(.registryCommit, .publishedAt)) | .[0] == .[1]
+          ' index.json "$candidate" >/dev/null; then
+            echo 'Index unchanged. / 索引内容未变。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          head="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo 'Skipped superseded build. / 主分支已更新，跳过旧构建。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cp "$candidate" index.json
+          git add -- index.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish plugin index for $GITHUB_SHA" -- index.json
+          # A concurrent merge makes this fast-forward push fail. Never rebase a stale index.
+          git push origin HEAD:refs/heads/main
+          echo "Published index.json / 已发布索引 · $INDEX_SHA256" >> "$GITHUB_STEP_SUMMARY"
