@@ -1,4 +1,4 @@
 repository = "DEEIX-AI/winc-plugins"
 path = "plugins/dotnet"
-version = "1.1.1"
-commit = "59de07c8a1acb460e0d60472d6fc0c2f51077522"
+version = "1.2.0"
+commit = "6306ec89d96f9d9c32e89506f39202bb224b119c"
