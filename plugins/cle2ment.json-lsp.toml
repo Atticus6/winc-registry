@@ -1,0 +1,10 @@
+repository = "Cle2ment/winc-json-lsp"
+owner_id = 88412363
+repository_id = 1500182129
+path = "plugins/cle2ment.json-lsp"
+version = "1.1.1"
+commit = "60d239cae850a5f0e8d374d0f1aeecb7a03c9c9e"
+
+[[authors]]
+name = "Cle2ment"
+github = "Cle2ment"
