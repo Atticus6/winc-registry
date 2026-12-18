@@ -14,6 +14,32 @@ Winc Registry 为 [Winc](https://github.com/DEEIX-AI/Winc) 发布[插件索引](
 
 Winc 通过索引展示插件和检查更新。安装时，Winc 从 GitHub 下载指定提交的源码归档，按索引校验所选插件的目录，只安装该插件。同一仓库中的插件可以独立发布版本。
 
+## 使用 wp 发布
+
+[wp](https://github.com/Niox1337/wp) 是面向插件作者的命令行工具，用于发布新版本和提交收录 PR。先通过 npm 安装，再用 `gh auth login` 登录 [GitHub CLI](https://cli.github.com)。
+
+```sh
+npm install -g winc-wp
+```
+
+首次收录时，将插件推送到默认分支，然后提交收录。
+
+```sh
+wp publish plugins/example
+```
+
+更新插件时，先发布新版本。
+
+```sh
+wp release plugins/example --bump minor
+wp publish plugins/example
+```
+
+- **`wp release`**　提升版本，在更新日志中添加新的一节，检查并测试插件，然后提交并打标签。推送和创建 GitHub Release 前会先询问。
+- **`wp publish`**　检查并测试插件，显示注册文件和 PR 内容，确认后从你的 fork 提交 PR。加上 `--status` 可查看收录信息和最新 PR 的检查结果。
+
+两个命令都支持 `--dry-run`，只显示步骤，不实际执行。
+
 ## 更新
 
 社区插件通过 PR 更新。[更新机器人](docs/publication.zh-CN.md#官方插件更新)每 4 小时检查一次已收录的官方插件。所有新插件都须先提交收录 PR。
