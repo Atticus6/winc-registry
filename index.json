@@ -2,6 +2,43 @@
   "plugins": [
     {
       "descriptions": {
+        "en-US": "Provides syntax diagnostics, JSON Schema validation, completion, and hover documentation for JSON and JSONC. Uses a standalone language server; no VS Code installation required.",
+        "zh-CN": "为 JSON 和 JSONC 提供语法诊断、JSON Schema 校验、补全和悬停说明。使用独立语言服务器，无需安装 VS Code。",
+        "zh-Hant": "為 JSON 和 JSONC 提供語法診斷、JSON Schema 驗證、補全和懸停說明。使用獨立語言伺服器，無需安裝 VS Code。"
+      },
+      "detailSha256": "7c1a2d00cf8c36c9e9eded2c3a1e34addfb9f4d27272d28803812bea49a1679a",
+      "download": {
+        "filesSha256": "bf4f0ee7e63fa621ebf4133ed53db9fa20be27523466db34aa86ec32820e00d5",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/Cle2ment/winc-json-lsp/zip/60d239cae850a5f0e8d374d0f1aeecb7a03c9c9e"
+      },
+      "id": "cle2ment.json-lsp",
+      "kind": "declarative",
+      "names": {
+        "en-US": "JSON(C)",
+        "zh-CN": "JSON(C)",
+        "zh-Hant": "JSON(C)"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "e45a5aac11db428e675ffe55acdcc89c07fd56380ec3a0163b75c80d1453754c",
+      "source": {
+        "commit": "60d239cae850a5f0e8d374d0f1aeecb7a03c9c9e",
+        "committedAt": "2026-12-18T19:18:34+08:00",
+        "official": false,
+        "ownerId": "88412363",
+        "path": "plugins/cle2ment.json-lsp",
+        "repositoryId": "1500182129",
+        "url": "https://github.com/Cle2ment/winc-json-lsp"
+      },
+      "status": "active",
+      "version": "1.1.1",
+      "winc": ">=0.3.798"
+    },
+    {
+      "descriptions": {
         "en-US": "Build, test and run Bazel targets with bazelisk or bazel, with compiler errors in the editor.",
         "zh-CN": "使用 bazelisk 或 bazel 构建、测试并运行 Bazel 目标，并在编辑器中显示编译错误。"
       },
@@ -1436,8 +1473,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-17T15:26:09+00:00",
-  "registryCommit": "c13ae6fbc3ec1acd6004cb853980c4d60b271266",
+  "publishedAt": "2026-12-18T11:38:41+00:00",
+  "registryCommit": "791ea131f8012077c67d2810c24b4e16d853999b",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
