@@ -284,14 +284,14 @@
     },
     {
       "descriptions": {
-        "en-US": "Run, build, test and watch C#, F# and Visual Basic projects with the dotnet command, and run single C# files and F# scripts.",
-        "zh-CN": "使用 dotnet 命令运行、构建、测试与监视 C#、F# 和 Visual Basic 项目，并运行单个 C# 文件与 F# 脚本。"
+        "en-US": "Run, build, test, publish and watch C#, F# and Visual Basic projects with the dotnet command, and run single C# files and F# scripts.",
+        "zh-CN": "使用 dotnet 命令运行、构建、测试、发布与监视 C#、F# 和 Visual Basic 项目，并运行单个 C# 文件与 F# 脚本。"
       },
-      "detailSha256": "91036392c8ad9f1a4442480373eda892de6ecb7d0bcbcbd2a6692e91cbef8711",
+      "detailSha256": "bb4795d19dd8b9f8a06988b96f6fb9fb2cea5433541e26dc45b77f907393307a",
       "download": {
-        "filesSha256": "2ac0078596d12b11268a1e0c7e492f3099a4f273e47c84879b26cfd1449f37e6",
+        "filesSha256": "e10b56e8025a6cea1e28dafaa7b945131e6f0d23920f57c59e6e8759ac7396e1",
         "type": "github-archive",
-        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/59de07c8a1acb460e0d60472d6fc0c2f51077522"
+        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/6306ec89d96f9d9c32e89506f39202bb224b119c"
       },
       "id": "winc.dotnet",
       "kind": "declarative",
@@ -303,10 +303,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "0aa00b1dedcda8d41884609d98cdc19b0b33fd956cdb0805eb9488cb59695ce2",
+      "registrationSha256": "72c3a86e3b26867e3301e451904aaa0fa0886d3f79ee38e57a6bc5de8a73f272",
       "source": {
-        "commit": "59de07c8a1acb460e0d60472d6fc0c2f51077522",
-        "committedAt": "2026-12-17T23:01:42+08:00",
+        "commit": "6306ec89d96f9d9c32e89506f39202bb224b119c",
+        "committedAt": "2026-12-18T11:25:23Z",
         "official": true,
         "ownerId": "282221413",
         "path": "plugins/dotnet",
@@ -314,7 +314,7 @@
         "url": "https://github.com/DEEIX-AI/winc-plugins"
       },
       "status": "active",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "winc": ">=0.2.713"
     },
     {
@@ -1473,8 +1473,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-18T11:38:41+00:00",
-  "registryCommit": "791ea131f8012077c67d2810c24b4e16d853999b",
+  "publishedAt": "2026-12-18T16:05:29+00:00",
+  "registryCommit": "2ebab60597b39ba129e342ea083bebbdbf7a71fb",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
