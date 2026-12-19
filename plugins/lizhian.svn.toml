@@ -2,8 +2,8 @@ repository = "lizhian/winc-svn-plugin"
 owner_id = 39126397
 repository_id = 1503061600
 path = "plugins/winc-svn-plugin"
-version = "1.0.0"
-commit = "db56535c35fa106dd7df053322e0f7f386a702f3"
+version = "1.0.1"
+commit = "c19738d2a8309f51171c98c2d882c55595e0d9f4"
 
 [[authors]]
 name = "lizhian"
