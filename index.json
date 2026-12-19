@@ -39,6 +39,39 @@
     },
     {
       "descriptions": {
+        "en-US": "Check go.mod dependencies with Go, hover for details and double-click an inline update to change its version."
+      },
+      "detailSha256": "76ebeb362478edf32bf978b8edb1fc21b4aaebee4ab89787312beb985de26396",
+      "download": {
+        "filesSha256": "53102506df5a691f7dfaa4c9db26d483b11e24daea7511e74091deea687a7714",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/lifei6671/winc-gomod-lsp/zip/577fa2d488445965d30cd266e293ad5a45b46aeb"
+      },
+      "id": "lifei6671.go-mod-lsp",
+      "kind": "declarative",
+      "names": {
+        "en-US": "Go Module Assistant"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "841461b8b1190f36d874edd756c102ebc18a88f3f250df4858935fd19926e2a5",
+      "source": {
+        "commit": "577fa2d488445965d30cd266e293ad5a45b46aeb",
+        "committedAt": "2026-12-19T12:16:48+08:00",
+        "official": false,
+        "ownerId": "3665700",
+        "path": "plugins/winc",
+        "repositoryId": "1502037735",
+        "url": "https://github.com/lifei6671/winc-gomod-lsp"
+      },
+      "status": "active",
+      "version": "0.1.0",
+      "winc": ">=0.3.601"
+    },
+    {
+      "descriptions": {
         "en-US": "Review changes and history, stage files, resolve conflicts, update and commit Subversion working copies in Winc.",
         "zh-CN": "在 Winc 中查看改动和日志、暂存文件、解决冲突、更新和提交 Subversion 工作副本。"
       },
@@ -1542,8 +1575,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T11:49:20+00:00",
-  "registryCommit": "ab461f9a8e1c24df7bddb14fa24b6b160d06aa9e",
+  "publishedAt": "2026-12-19T11:51:55+00:00",
+  "registryCommit": "f35bf97e26401a3f152ae68f7a1c888453671a7f",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
