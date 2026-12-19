@@ -39,6 +39,40 @@
     },
     {
       "descriptions": {
+        "en-US": "Review changes and history, stage files, resolve conflicts, update and commit Subversion working copies in Winc.",
+        "zh-CN": "在 Winc 中查看改动和日志、暂存文件、解决冲突、更新和提交 Subversion 工作副本。"
+      },
+      "detailSha256": "2116f7cbd392994ce381aac2acc68f88840ced2d82e71ce2a56f0675cf1b58c1",
+      "download": {
+        "filesSha256": "7699bfa810aa49c2b75b46ec8d1236af7ed97c5d1a6dc55b597900b8553119f8",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/lizhian/winc-svn-plugin/zip/db56535c35fa106dd7df053322e0f7f386a702f3"
+      },
+      "id": "lizhian.svn",
+      "kind": "declarative",
+      "names": {
+        "en-US": "SVN"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "31446b4e19638a7a20cd84c370dadcf4ac07faf157f27e47340bbd883f8529ff",
+      "source": {
+        "commit": "db56535c35fa106dd7df053322e0f7f386a702f3",
+        "committedAt": "2026-12-19T17:13:59+08:00",
+        "official": false,
+        "ownerId": "39126397",
+        "path": "plugins/winc-svn-plugin",
+        "repositoryId": "1503061600",
+        "url": "https://github.com/lizhian/winc-svn-plugin"
+      },
+      "status": "active",
+      "version": "1.0.0",
+      "winc": ">=0.3.798"
+    },
+    {
+      "descriptions": {
         "en-US": "Build, test and run Bazel targets with bazelisk or bazel, with compiler errors in the editor.",
         "zh-CN": "使用 bazelisk 或 bazel 构建、测试并运行 Bazel 目标，并在编辑器中显示编译错误。"
       },
@@ -1473,8 +1507,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-18T16:05:29+00:00",
-  "registryCommit": "2ebab60597b39ba129e342ea083bebbdbf7a71fb",
+  "publishedAt": "2026-12-19T11:48:45+00:00",
+  "registryCommit": "1a55a19d309e62b0701ca9f5bcdf41dac2dda482",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
