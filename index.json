@@ -39,6 +39,41 @@
     },
     {
       "descriptions": {
+        "en-US": "Completion, diagnostics, navigation, rename, hover, inlay hints and semantic highlighting for Zig with the zig-analyzer language server.",
+        "zh-CN": "使用 zig-analyzer 语言服务器，为 Zig 提供补全、诊断、跳转、重命名、悬停提示、内联提示和语义高亮。"
+      },
+      "detailSha256": "efe9b68800c4ea1ffc6917c31c58cd89a71d45f0e289be1a04b34b16de5d8d80",
+      "download": {
+        "filesSha256": "ae9bb6ebbb8c96eccb5700ee2db2326d21e95bb1f09da15fb937005cec5adb0c",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/jinzhongjia/zig-analyzer.winc/zip/a298ca722fca818b667cb9c2fdfb1301dd342e16"
+      },
+      "id": "jinzhongjia.zig-analyzer",
+      "kind": "declarative",
+      "names": {
+        "en-US": "zig-analyzer",
+        "zh-CN": "zig-analyzer"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "88b58eaf82b2e9d82870cbb8cbdccd0f52617588d8b7d78bae1dcf281ad99000",
+      "source": {
+        "commit": "a298ca722fca818b667cb9c2fdfb1301dd342e16",
+        "committedAt": "2026-12-19T20:29:32+08:00",
+        "official": false,
+        "ownerId": "41784264",
+        "path": "plugins/zig-analyzer",
+        "repositoryId": "1503206498",
+        "url": "https://github.com/jinzhongjia/zig-analyzer.winc"
+      },
+      "status": "active",
+      "version": "0.1.0",
+      "winc": ">=0.3.798"
+    },
+    {
+      "descriptions": {
         "en-US": "Check go.mod dependencies with Go, hover for details and double-click an inline update to change its version."
       },
       "detailSha256": "76ebeb362478edf32bf978b8edb1fc21b4aaebee4ab89787312beb985de26396",
@@ -1575,8 +1610,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T14:38:55+00:00",
-  "registryCommit": "c66331f126f61313aa506fc2e7872a1336a903cb",
+  "publishedAt": "2026-12-19T16:09:20+00:00",
+  "registryCommit": "15e65ecf24e9c095b8b02ab9f797c1d3cef4f8a2",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
