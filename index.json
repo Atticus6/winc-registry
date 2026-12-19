@@ -73,6 +73,41 @@
     },
     {
       "descriptions": {
+        "en-US": "Create Foam daily notes (one Markdown file per day) from the command palette.",
+        "zh-CN": "在命令面板里新建 Foam 日记，一天一篇 Markdown。"
+      },
+      "detailSha256": "d7d66c3a47835a957bc69ec74e163dc5ff57b97e65f20d942423f86d40f4a373",
+      "download": {
+        "filesSha256": "c85b2fe44dd630a82693457c84d28048c3fcb500c4b0b9b902a86a73a2acb102",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/open-550w/winc-foam-plugin/zip/6c56ffca087368eea22c3c1a16030f67cf0798ca"
+      },
+      "id": "open-550w.foam",
+      "kind": "declarative",
+      "names": {
+        "en-US": "Foam",
+        "zh-CN": "Foam"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "5d9ab875b5c152a790e13642bcf671d6cd883ecfed539c5e1760a15f4accf0ae",
+      "source": {
+        "commit": "6c56ffca087368eea22c3c1a16030f67cf0798ca",
+        "committedAt": "2026-12-19T11:35:49+08:00",
+        "official": false,
+        "ownerId": "354834456",
+        "path": "plugins/foam",
+        "repositoryId": "1502786119",
+        "url": "https://github.com/open-550w/winc-foam-plugin"
+      },
+      "status": "active",
+      "version": "0.3.0",
+      "winc": ">=0.3.601"
+    },
+    {
+      "descriptions": {
         "en-US": "Build, test and run Bazel targets with bazelisk or bazel, with compiler errors in the editor.",
         "zh-CN": "使用 bazelisk 或 bazel 构建、测试并运行 Bazel 目标，并在编辑器中显示编译错误。"
       },
@@ -1507,8 +1542,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T11:48:45+00:00",
-  "registryCommit": "1a55a19d309e62b0701ca9f5bcdf41dac2dda482",
+  "publishedAt": "2026-12-19T11:49:20+00:00",
+  "registryCommit": "ab461f9a8e1c24df7bddb14fa24b6b160d06aa9e",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
