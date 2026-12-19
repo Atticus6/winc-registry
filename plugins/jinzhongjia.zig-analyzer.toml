@@ -1,0 +1,10 @@
+repository = "jinzhongjia/zig-analyzer.winc"
+owner_id = 41784264
+repository_id = 1503206498
+path = "plugins/zig-analyzer"
+version = "0.1.0"
+commit = "a298ca722fca818b667cb9c2fdfb1301dd342e16"
+
+[[authors]]
+name = "jinzhongjia"
+github = "jinzhongjia"
