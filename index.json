@@ -739,11 +739,11 @@
         "en-US": "Run JavaScript and TypeScript files and tests with Node.js, Vitest or Jest, run package scripts with npm, pnpm, Yarn or Bun chosen from the lockfile, type check with tsc, lint with ESLint, format with Prettier, and insert common snippets.",
         "zh-CN": "以 Node.js、Vitest 或 Jest 运行 JavaScript 与 TypeScript 文件及测试，按锁文件选用 npm、pnpm、Yarn 或 Bun 运行项目脚本，以 tsc 进行类型检查，以 ESLint 进行代码检查，以 Prettier 格式化，并提供常用代码片段。"
       },
-      "detailSha256": "d711ff14f48e7a9e76338bbf69f6130a6ba2ca968ac8701208926a2da57a4658",
+      "detailSha256": "8100942d897fdde5cf576934398a3d728041d9190c14df96e39d8267a98e4df2",
       "download": {
-        "filesSha256": "8db06ac8bd0a9d2c5f9683edd7ab5f328eb7c68edd343baec0320d87b9c8d39e",
+        "filesSha256": "3099738470203ac533f9ca519399d05229d028a82cf0734aee139f1cdca9ccb3",
         "type": "github-archive",
-        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/59de07c8a1acb460e0d60472d6fc0c2f51077522"
+        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/d760c4836f66ac2fede6deb675481aaa3169d22d"
       },
       "id": "winc.javascript",
       "kind": "declarative",
@@ -755,10 +755,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "b50ee6f7e550bc0af190eda426dfb1e9382a93ada5a029c8e7919de788be0a76",
+      "registrationSha256": "38dbb9c0fe5bdff529f42da23f8b6fab039ab06231affa906942c366e00b2464",
       "source": {
-        "commit": "59de07c8a1acb460e0d60472d6fc0c2f51077522",
-        "committedAt": "2026-12-17T23:01:42+08:00",
+        "commit": "d760c4836f66ac2fede6deb675481aaa3169d22d",
+        "committedAt": "2026-12-19T11:36:14Z",
         "official": true,
         "ownerId": "282221413",
         "path": "plugins/javascript",
@@ -766,8 +766,8 @@
         "url": "https://github.com/DEEIX-AI/winc-plugins"
       },
       "status": "active",
-      "version": "1.1.2",
-      "winc": ">=0.2.713"
+      "version": "1.2.0",
+      "winc": ">=0.3.539"
     },
     {
       "descriptions": {
@@ -1264,11 +1264,11 @@
         "en-US": "Run Python files, modules, projects, tests and notebooks, lint and type check with Ruff and mypy, manage environments with venv, uv, Poetry or conda, and insert common snippets.",
         "zh-CN": "运行 Python 文件、模块、项目、测试与笔记本，使用 Ruff 与 mypy 检查代码与类型，使用 venv、uv、Poetry 或 conda 管理环境，并提供常用代码片段。"
       },
-      "detailSha256": "fd65ccf503e6828e447840f9645862b3e5bf784f9bb552993f48a17bd4672d14",
+      "detailSha256": "98bdf5c492be0a9605ad09adf0946a4420c2575c2a80edcd03963a8c518e2ef5",
       "download": {
-        "filesSha256": "9674e4a0a53867f601ceef5c0a547a93ec9cdc21c296921f0ec265413b84ef8c",
+        "filesSha256": "e10d577f18084ed18476fde2596e3e474b333920de47423cb7ecf386cf09f4d7",
         "type": "github-archive",
-        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/59de07c8a1acb460e0d60472d6fc0c2f51077522"
+        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/d760c4836f66ac2fede6deb675481aaa3169d22d"
       },
       "id": "winc.python",
       "kind": "declarative",
@@ -1280,10 +1280,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "49124158ae694b4dd3ac0816f202d3cd45cc731ea53d436ecf28592001a0c84d",
+      "registrationSha256": "d18d65d7706b56117b68c0c0b1eda8001b3480727f2289c35eb8285f366ad85e",
       "source": {
-        "commit": "59de07c8a1acb460e0d60472d6fc0c2f51077522",
-        "committedAt": "2026-12-17T23:01:42+08:00",
+        "commit": "d760c4836f66ac2fede6deb675481aaa3169d22d",
+        "committedAt": "2026-12-19T11:36:14Z",
         "official": true,
         "ownerId": "282221413",
         "path": "plugins/python",
@@ -1291,8 +1291,8 @@
         "url": "https://github.com/DEEIX-AI/winc-plugins"
       },
       "status": "active",
-      "version": "1.1.2",
-      "winc": ">=0.2.713"
+      "version": "1.2.0",
+      "winc": ">=0.3.539"
     },
     {
       "descriptions": {
@@ -1575,8 +1575,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T13:45:51+00:00",
-  "registryCommit": "d90375bdbe7bccbdec3440ccd991419e97374886",
+  "publishedAt": "2026-12-19T14:38:55+00:00",
+  "registryCommit": "c66331f126f61313aa506fc2e7872a1336a903cb",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
