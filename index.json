@@ -75,11 +75,11 @@
         "en-US": "Review changes and history, stage files, resolve conflicts, update and commit Subversion working copies in Winc.",
         "zh-CN": "在 Winc 中查看改动和日志、暂存文件、解决冲突、更新和提交 Subversion 工作副本。"
       },
-      "detailSha256": "2116f7cbd392994ce381aac2acc68f88840ced2d82e71ce2a56f0675cf1b58c1",
+      "detailSha256": "a8d64f92bbcf24dcaa58bc8da159626aec8e5db163f0f030a4d740449c125a24",
       "download": {
-        "filesSha256": "7699bfa810aa49c2b75b46ec8d1236af7ed97c5d1a6dc55b597900b8553119f8",
+        "filesSha256": "a1721f60cc295ac5e41b4c6e70f5d1c1a5db777093f7f97f1cee2e86a74bfa3a",
         "type": "github-archive",
-        "url": "https://codeload.github.com/lizhian/winc-svn-plugin/zip/db56535c35fa106dd7df053322e0f7f386a702f3"
+        "url": "https://codeload.github.com/lizhian/winc-svn-plugin/zip/c19738d2a8309f51171c98c2d882c55595e0d9f4"
       },
       "id": "lizhian.svn",
       "kind": "declarative",
@@ -90,10 +90,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "31446b4e19638a7a20cd84c370dadcf4ac07faf157f27e47340bbd883f8529ff",
+      "registrationSha256": "37ce68cb8b11237e5fc654c9487d47f151cd464b60b03aa45dade3595dbaf681",
       "source": {
-        "commit": "db56535c35fa106dd7df053322e0f7f386a702f3",
-        "committedAt": "2026-12-19T17:13:59+08:00",
+        "commit": "c19738d2a8309f51171c98c2d882c55595e0d9f4",
+        "committedAt": "2026-12-19T21:35:46+08:00",
         "official": false,
         "ownerId": "39126397",
         "path": "plugins/winc-svn-plugin",
@@ -101,7 +101,7 @@
         "url": "https://github.com/lizhian/winc-svn-plugin"
       },
       "status": "active",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "winc": ">=0.3.798"
     },
     {
@@ -1575,8 +1575,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T11:51:55+00:00",
-  "registryCommit": "f35bf97e26401a3f152ae68f7a1c888453671a7f",
+  "publishedAt": "2026-12-19T13:45:51+00:00",
+  "registryCommit": "d90375bdbe7bccbdec3440ccd991419e97374886",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
