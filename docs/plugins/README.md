@@ -69,6 +69,6 @@ Winc reads a trusted `index.json` (16 MiB maximum), downloads the pinned GitHub 
 
 ## Validation
 
-- Registry checks repository identity, commit history, version consistency, manifest structure, required files, translations and references to themes, grammar fragments, snippets and button icons. It verifies catalog and file digests without running plugin commands.
+- Registry checks repository identity, commit history, version consistency, manifest structure, required files, translations and references to themes, grammar fragments, snippets, interface languages and button icons. It verifies catalog and file digests without running plugin commands.
 - Maintainers review the source, license, commands, permissions and external dependencies.
 - Winc checks runtime constraints, compatibility and local tools when loading a plugin.

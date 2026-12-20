@@ -71,7 +71,8 @@ def review_flags(old, new):
     if not isinstance(before, dict) or not isinstance(after, dict):
         raise TypeError("The contributes field must be an object")
     if any(
-        before.get(key) != after.get(key) for key in ("commands", "languageServers", "formatters", "fixers")
+        before.get(key) != after.get(key)
+        for key in ("commands", "languageServers", "debuggers", "formatters", "fixers")
     ):
         flags.append("Commands or tools")
     return flags
