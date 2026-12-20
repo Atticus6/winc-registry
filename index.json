@@ -2,6 +2,43 @@
   "plugins": [
     {
       "descriptions": {
+        "en-US": "Sync Winc user settings and installed plugin files using a WebDAV snapshot.",
+        "zh-CN": "通过 WebDAV 快照在设备间同步 Winc 用户配置和已安装插件文件。",
+        "zh-Hant": "透過 WebDAV 快照在裝置間同步 Winc 使用者設定和已安裝外掛檔案。"
+      },
+      "detailSha256": "53c50d2f6cf714c47637ec05be49654bda2e24c42450c7c459ec7d003a99b487",
+      "download": {
+        "filesSha256": "d5ced5b7ab6ab2f6f6d7924aa48b6641f39f9456013e31aa2948dd90c940b6a9",
+        "type": "github-archive",
+        "url": "https://codeload.github.com/Atticus6/winc-webdav-sync/zip/1cf0c60bc9a0a6a32f0e87bab181bd56150c9e60"
+      },
+      "id": "atticus6.webdav-sync",
+      "kind": "declarative",
+      "names": {
+        "en-US": "WebDAV Settings Sync",
+        "zh-CN": "WebDAV 设置同步",
+        "zh-Hant": "WebDAV 設定同步"
+      },
+      "permissions": [
+        "process"
+      ],
+      "platforms": [],
+      "registrationSha256": "a93dd227bbcbcfd761abd93953e4a8e45f5aa91d52b01e7b4d1ae3f65f623608",
+      "source": {
+        "commit": "1cf0c60bc9a0a6a32f0e87bab181bd56150c9e60",
+        "committedAt": "2026-12-20T13:59:42+08:00",
+        "official": false,
+        "ownerId": "94210351",
+        "path": "plugins/webdav-sync",
+        "repositoryId": "1504032695",
+        "url": "https://github.com/Atticus6/winc-webdav-sync"
+      },
+      "status": "active",
+      "version": "1.0.0",
+      "winc": ">=0.3.798"
+    },
+    {
+      "descriptions": {
         "en-US": "Provides syntax diagnostics, JSON Schema validation, completion, and hover documentation for JSON and JSONC. Uses a standalone language server; no VS Code installation required.",
         "zh-CN": "为 JSON 和 JSONC 提供语法诊断、JSON Schema 校验、补全和悬停说明。使用独立语言服务器，无需安装 VS Code。",
         "zh-Hant": "為 JSON 和 JSONC 提供語法診斷、JSON Schema 驗證、補全和懸停說明。使用獨立語言伺服器，無需安裝 VS Code。"
@@ -74,13 +111,13 @@
     },
     {
       "descriptions": {
-        "en-US": "Check go.mod dependencies with Go, hover for details and double-click an inline update to change its version."
+        "en-US": "在 go.mod 中查看依赖更新。首次打开时可按提示安装语言服务器。"
       },
-      "detailSha256": "76ebeb362478edf32bf978b8edb1fc21b4aaebee4ab89787312beb985de26396",
+      "detailSha256": "ce7d414b0abe14a9dd529bce46405d5d5e9f79159d2583e1ab68f01358736a2f",
       "download": {
-        "filesSha256": "53102506df5a691f7dfaa4c9db26d483b11e24daea7511e74091deea687a7714",
+        "filesSha256": "71a26a92dff47e6533c6dfb831fca3de5da496e6432287bff87e4253cd43be6c",
         "type": "github-archive",
-        "url": "https://codeload.github.com/lifei6671/winc-gomod-lsp/zip/577fa2d488445965d30cd266e293ad5a45b46aeb"
+        "url": "https://codeload.github.com/lifei6671/winc-gomod-lsp/zip/037950017776b700290ceb26a060f166a9e507da"
       },
       "id": "lifei6671.go-mod-lsp",
       "kind": "declarative",
@@ -91,10 +128,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "841461b8b1190f36d874edd756c102ebc18a88f3f250df4858935fd19926e2a5",
+      "registrationSha256": "62bc109e8eed126bee8a4fb415971b008b34dd24649a2d2597aad30ec692c9af",
       "source": {
-        "commit": "577fa2d488445965d30cd266e293ad5a45b46aeb",
-        "committedAt": "2026-12-19T12:16:48+08:00",
+        "commit": "037950017776b700290ceb26a060f166a9e507da",
+        "committedAt": "2026-12-20T11:00:26+08:00",
         "official": false,
         "ownerId": "3665700",
         "path": "plugins/winc",
@@ -102,8 +139,8 @@
         "url": "https://github.com/lifei6671/winc-gomod-lsp"
       },
       "status": "active",
-      "version": "0.1.0",
-      "winc": ">=0.3.601"
+      "version": "0.1.1",
+      "winc": ">=0.3.798"
     },
     {
       "descriptions": {
@@ -1610,8 +1647,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-19T16:09:20+00:00",
-  "registryCommit": "15e65ecf24e9c095b8b02ab9f797c1d3cef4f8a2",
+  "publishedAt": "2026-12-20T13:08:35+00:00",
+  "registryCommit": "eba14773172f6f809a3da9c3cd8561e85997f90d",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
