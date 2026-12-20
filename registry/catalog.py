@@ -102,6 +102,13 @@ def validate_references(manifest, files, locales):
         validate_files({path: None})
         if path not in files:
             raise ValueError(f"Missing referenced file — {path}")
+    for item in contributes.get("localizations", []):
+        path = item["path"]
+        validate_files({path: None})
+        if path not in files and not any(
+            str(PurePosixPath(name).parent) == path and name.lower().endswith(".ftl") for name in files
+        ):
+            raise ValueError(f"Missing language files — {path}")
 
 
 def policy(reg):
