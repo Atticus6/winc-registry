@@ -1473,14 +1473,14 @@
     },
     {
       "descriptions": {
-        "en-US": "Run Scala files with Scala CLI, and compile, run and test sbt projects.",
-        "zh-CN": "使用 Scala CLI 运行 Scala 文件，以及编译、运行和测试 sbt 项目。"
+        "en-US": "Run Scala files with Scala CLI, format them with Scalafmt, and compile, run and test sbt projects.",
+        "zh-CN": "使用 Scala CLI 运行 Scala 文件，使用 Scalafmt 格式化，以及编译、运行和测试 sbt 项目。"
       },
-      "detailSha256": "428735be3fe91ac3e4e9327ad812d15bf0fccff1c7873ebe120935a118dfe4fc",
+      "detailSha256": "c2ddce69c90898fe8cca3346ad94d147068b25b7da25e58b1f09473fbe54a97b",
       "download": {
-        "filesSha256": "af874acd249983113da92393a9edf0efa0cbe1aeabcd0ed94fbeed88994f8863",
+        "filesSha256": "57805d3d5253442e87203e241ada1889a035f6b4f71217302404572b36e2e48f",
         "type": "github-archive",
-        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/59de07c8a1acb460e0d60472d6fc0c2f51077522"
+        "url": "https://codeload.github.com/DEEIX-AI/winc-plugins/zip/164d952996be91d07b64128ae4f0055eae0a6231"
       },
       "id": "winc.scala",
       "kind": "declarative",
@@ -1492,10 +1492,10 @@
         "process"
       ],
       "platforms": [],
-      "registrationSha256": "795f552aaa0c867fd8cd69225446fe39244576a8f19387ac3d30d15ce10bbe50",
+      "registrationSha256": "d1e5d3ab3ce57aa2a9e911a93ae6b5ad0e43405035af9d0d7ba8fc0a57c6a2fb",
       "source": {
-        "commit": "59de07c8a1acb460e0d60472d6fc0c2f51077522",
-        "committedAt": "2026-12-17T23:01:42+08:00",
+        "commit": "164d952996be91d07b64128ae4f0055eae0a6231",
+        "committedAt": "2026-12-20T19:23:29Z",
         "official": true,
         "ownerId": "282221413",
         "path": "plugins/scala",
@@ -1503,8 +1503,8 @@
         "url": "https://github.com/DEEIX-AI/winc-plugins"
       },
       "status": "active",
-      "version": "1.1.1",
-      "winc": ">=0.2.713"
+      "version": "1.2.0",
+      "winc": ">=0.3.539"
     },
     {
       "descriptions": {
@@ -1647,8 +1647,8 @@
       "winc": ">=0.2.713"
     }
   ],
-  "publishedAt": "2026-12-20T14:10:44+00:00",
-  "registryCommit": "58a4bbaee7a5edc4a004a18093ed8d6d7b8e43fe",
+  "publishedAt": "2026-12-20T20:26:34+00:00",
+  "registryCommit": "1489f8e192de257644d93e6de71b3125a26a74ca",
   "schemaVersion": 1,
   "tool": "winc-registry 1",
   "withdrawn": []
