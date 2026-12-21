@@ -2,8 +2,8 @@ repository = "Atticus6/winc-webdav-sync"
 owner_id = 94210351
 repository_id = 1504032695
 path = "plugins/webdav-sync"
-version = "1.0.0"
-commit = "1cf0c60bc9a0a6a32f0e87bab181bd56150c9e60"
+version = "1.0.1"
+commit = "3d836402ea11e099a5da357721edabe3543473b6"
 
 [[authors]]
 name = "Atticus6"
